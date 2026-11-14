@@ -4,26 +4,22 @@ const { ok, fail } = require('../utils/response');
 
 const getAllHocVien = async (req, res, next) => {
   try {
-    const { keyword, trang_thai } = req.query;
+    const { keyword } = req.query;
     const conditions = [];
     const values = [];
 
     if (keyword && keyword.trim() !== '') {
       values.push(`%${keyword.trim()}%`);
-      conditions.push(`(nd.ho_ten ILIKE $${values.length} OR hv.ma_hoc_vien ILIKE $${values.length} OR nd.so_dien_thoai ILIKE $${values.length})`);
-    }
-
-    if (trang_thai && trang_thai.trim() !== '') {
-      values.push(trang_thai.trim());
-      conditions.push(`hv.trang_thai = $${values.length}`);
+      conditions.push(
+        `(nd.ho_ten ILIKE $${values.length} OR hv.ma_hoc_vien ILIKE $${values.length} OR nd.so_dien_thoai ILIKE $${values.length} OR hv.nguoi_giam_ho ILIKE $${values.length})`
+      );
     }
 
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
     const query = `
       SELECT 
-        hv.id, hv.ma_hoc_vien, hv.ngay_nhap_hoc, hv.trang_thai,
-        hv.trinh_do_hien_tai, hv.nguon_bieu_mau,
+        hv.id, hv.ma_hoc_vien, hv.nguoi_giam_ho, hv.sdt_giam_ho,
         nd.ho_ten, nd.ngay_sinh, nd.so_dien_thoai, nd.email,
         tk.username, tk.trang_thai AS trang_thai_tai_khoan
       FROM hoc_vien hv
@@ -46,7 +42,7 @@ const createHocVien = async (req, res, next) => {
     const {
       username, password,
       ho_ten, ngay_sinh, so_dien_thoai, email,
-      ma_hoc_vien, ngay_nhap_hoc, trinh_do_hien_tai, nguon_bieu_mau,
+      ma_hoc_vien, nguoi_giam_ho, sdt_giam_ho,
     } = req.body;
 
     if (!ho_ten || !ma_hoc_vien) {
@@ -68,34 +64,31 @@ const createHocVien = async (req, res, next) => {
     }
 
     const ndRes = await client.query(
-        `
-        INSERT INTO nguoi_dung (tai_khoan_id, ho_ten, ngay_sinh, so_dien_thoai, email)
-        VALUES ($1,$2,$3,$4,$5)
-        RETURNING id
-        `,
-        [
-            taiKhoanId,
-            ho_ten.trim(),
-            ngay_sinh || null,
-            so_dien_thoai?.trim() || null,
-            email?.trim() || null,
-        ]
+      `INSERT INTO nguoi_dung (tai_khoan_id, ho_ten, ngay_sinh, so_dien_thoai, email)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING id`,
+      [
+        taiKhoanId,
+        ho_ten.trim(),
+        ngay_sinh || null,
+        so_dien_thoai?.trim() || null,
+        email?.trim() || null,
+      ]
     );
     const nguoiDungId = ndRes.rows[0].id;
+
     const hvRes = await client.query(
-        `
-        INSERT INTO  hoc_vien (nguoi_dung_id, ma_hoc_vien, ngay_nhap_hoc, trinh_do_hien_tai, nguon_bieu_mau)
-        VALUES ($1,$2,COALESCE($3, CURRENT_DATE),$4,$5)
-        RETURNING *
-        `,
-        [
-            nguoiDungId,
-            ma_hoc_vien.trim(),
-            ngay_nhap_hoc || null,
-            trinh_do_hien_tai?.trim() || null,
-            nguon_bieu_mau?.trim() || null,
-        ]
+      `INSERT INTO hoc_vien (nguoi_dung_id, ma_hoc_vien, nguoi_giam_ho, sdt_giam_ho)
+       VALUES ($1, $2, $3, $4)
+       RETURNING *`,
+      [
+        nguoiDungId,
+        ma_hoc_vien.trim(),
+        nguoi_giam_ho?.trim() || null,
+        sdt_giam_ho?.trim() || null,
+      ]
     );
+
     await client.query('COMMIT');
     return ok(res, hvRes.rows[0], 'Thêm học viên thành công.', 201);
   } catch (err) {
@@ -105,7 +98,6 @@ const createHocVien = async (req, res, next) => {
     client.release();
   }
 };
-
 
 const updateHocVien = async (req, res, next) => {
   const client = await pool.connect();
@@ -117,50 +109,55 @@ const updateHocVien = async (req, res, next) => {
 
     const {
       ho_ten, ngay_sinh, so_dien_thoai, email,
-      trang_thai, trinh_do_hien_tai, nguon_bieu_mau,
+      nguoi_giam_ho, sdt_giam_ho, trang_thai,
     } = req.body;
 
     await client.query('BEGIN');
 
-    // TODO 3: UPDATE bảng hoc_vien (trang_thai, trinh_do_hien_tai, nguon_bieu_mau) dùng COALESCE(...) WHERE id = $4 RETURNING *
-    // Kiểm tra nếu hvRes.rows.length === 0 -> ROLLBACK và trả fail(res, 'Không tìm thấy học viên.', 404).
-    // Sau đó UPDATE bảng nguoi_dung (ho_ten, ngay_sinh, so_dien_thoai, email) WHERE id = hvRes.rows[0].nguoi_dung_id.
     const hvRes = await client.query(
-        `UPDATE hoc_vien
-        SET trang_thai = COALESCE($1, trang_thai),
-            trinh_do_hien_tai = COALESCE($2,trinh_do_hien_tai),
-            nguon_bieu_mau = COALESCE($3,nguon_bieu_mau)
-        WHERE id = $4
-        RETURNING *`,
-        [
-            trang_thai?.trim() || null,
-            trinh_do_hien_tai?.trim() || null,
-            nguon_bieu_mau?.trim() || null,
-            hocVienId,
-        ]
-    );
-    if(hvRes.rows.length === 0){
-        await client.query("ROLLBACK");
-        return fail(res, 'Không tìm thấy học viên nào cả.', 404)
-    }
-    const nguoiDungId = hvRes.rows[0].nguoi_dung_id;
-    const hvRes2 = await client.query(
-        `UPDATE nguoi_dung
-        SET ho_ten = COALESCE($1, ho_ten,
-            ngay_sinh = COALESCE($2, ngay_sinh),
-            so_dien_thoai = COALESCE($3,so_dien_thoai),
-            email = COALESCE($4,email)
-        WHERE id = $5
-        RETURNING *`,
-        [
-            ho_ten?.trim() || null,
-            ngay_sinh || null,
-            so_dien_thoai?.trim() || null,
-            email?.trim() || null,
-            nguoiDungId,
-        ]
+      `UPDATE hoc_vien
+       SET nguoi_giam_ho = COALESCE($1, nguoi_giam_ho),
+           sdt_giam_ho = COALESCE($2, sdt_giam_ho)
+       WHERE id = $3
+       RETURNING *`,
+      [
+        nguoi_giam_ho?.trim() || null,
+        sdt_giam_ho?.trim() || null,
+        hocVienId,
+      ]
     );
 
+    if (hvRes.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return fail(res, 'Không tìm thấy học viên.', 404);
+    }
+
+    const nguoiDungId = hvRes.rows[0].nguoi_dung_id;
+
+    const ndRes = await client.query(
+      `UPDATE nguoi_dung
+       SET ho_ten = COALESCE($1, ho_ten),
+           ngay_sinh = COALESCE($2, ngay_sinh),
+           so_dien_thoai = COALESCE($3, so_dien_thoai),
+           email = COALESCE($4, email)
+       WHERE id = $5
+       RETURNING tai_khoan_id`,
+      [
+        ho_ten?.trim() || null,
+        ngay_sinh || null,
+        so_dien_thoai?.trim() || null,
+        email?.trim() || null,
+        nguoiDungId,
+      ]
+    );
+
+    const taiKhoanId = ndRes.rows[0]?.tai_khoan_id;
+    if (trang_thai && trang_thai.trim() !== '' && taiKhoanId) {
+      await client.query(
+        `UPDATE tai_khoan SET trang_thai = $1 WHERE id = $2`,
+        [trang_thai.trim(), taiKhoanId]
+      );
+    }
 
     await client.query('COMMIT');
     return ok(res, hvRes.rows[0], 'Cập nhật học viên thành công.');
