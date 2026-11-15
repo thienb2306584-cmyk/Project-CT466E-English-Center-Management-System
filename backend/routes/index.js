@@ -22,6 +22,12 @@ router.use('/admissions', tuyenSinhRoutes);
 router.use('/fee', require('./hocPhi.routes'));
 router.use('/attention', require('./diemDanh.routes') );
 router.use('/attention', require('./ketQua.routes') );
+router.use('/schedule-changes', require('./lichPhatSinh.routes'));
+router.use('/academic-changes', require('./bienDongHocTap.routes'));
+router.use('/attendance-logs', require('./chamCong.routes'));
+router.use('/payrolls', require('./bangLuong.routes'));
+router.use('/reports', require('./baoCao.routes'));
+router.use('/notifications', require('./thongBao.routes'));
 
 
 
