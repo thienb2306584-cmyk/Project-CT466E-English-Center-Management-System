@@ -1,20 +1,28 @@
 const pool = require('../config/db');
 const { ok, fail } = require('../utils/response');
 
+const getNhanVienIdFromUser = async (clientOrPool, user) => {
+  if (!user?.id) return null;
+  const res = await clientOrPool.query(
+    `SELECT nv.id
+     FROM nhan_vien nv
+     JOIN nguoi_dung nd ON nv.nguoi_dung_id = nd.id
+     WHERE nd.tai_khoan_id = $1 OR nd.id = $1
+     LIMIT 1`,
+    [user.id]
+  );
+  return res.rows.length > 0 ? res.rows[0].id : null;
+};
 
 const getAllDonXinNghi = async (req, res, next) => {
   try {
-    const { trang_thai, lop_hoc_id, keyword } = req.query;
+    const { trang_thai_duyet, keyword } = req.query;
     const values = [];
     const conditions = [];
 
-    if (trang_thai && String(trang_thai).trim() !== '') {
-      values.push(String(trang_thai).trim());
-      conditions.push(`dxn.trang_thai = $${values.length}`);
-    }
-    if (lop_hoc_id && String(lop_hoc_id).trim() !== '' && Number.isInteger(Number(lop_hoc_id))) {
-      values.push(Number(lop_hoc_id));
-      conditions.push(`bh.lop_hoc_id = $${values.length}`);
+    if (trang_thai_duyet && String(trang_thai_duyet).trim() !== '') {
+      values.push(String(trang_thai_duyet).trim());
+      conditions.push(`dxn.trang_thai_duyet = $${values.length}`);
     }
     if (keyword && String(keyword).trim() !== '') {
       values.push(`%${String(keyword).trim()}%`);
@@ -28,21 +36,18 @@ const getAllDonXinNghi = async (req, res, next) => {
          dxn.*,
          hv.ma_hoc_vien,
          nd.ho_ten AS ten_hoc_vien,
-         bh.ngay_hoc, bh.ca_hoc, bh.lop_hoc_id,
-         lh.ten_lop
-       FROM don_xin_nghi dxn
-       JOIN ghi_danh gd ON dxn.ghi_danh_id = gd.id
-       JOIN dang_ky_lo_trinh dk ON gd.dang_ky_lo_trinh_id = dk.id
+         kh.ten_khoa_hoc
+       FROM don_xin_nghi_hoc dxn
+       JOIN dang_ky_lo_trinh dk ON dxn.dang_ky_lo_trinh_id = dk.id
        JOIN hoc_vien hv ON dk.hoc_vien_id = hv.id
        JOIN nguoi_dung nd ON hv.nguoi_dung_id = nd.id
-       JOIN buoi_hoc bh ON dxn.buoi_hoc_id = bh.id
-       JOIN lop_hoc lh ON bh.lop_hoc_id = lh.id
+       JOIN khoa_hoc kh ON dk.khoa_bat_dau_id = kh.id
        ${whereClause}
        ORDER BY dxn.id DESC`,
       values
     );
 
-    return ok(res, result.rows, 'Lấy danh sách đơn xin nghỉ thành công.');
+    return ok(res, result.rows, 'Lấy danh sách đơn xin nghỉ học thành công.');
   } catch (error) {
     next(error);
   }
@@ -50,26 +55,41 @@ const getAllDonXinNghi = async (req, res, next) => {
 
 const createDonXinNghi = async (req, res, next) => {
   try {
-    const { ghi_danh_id, buoi_hoc_id, ly_do } = req.body;
+    const { dang_ky_lo_trinh_id, ly_do, so_buoi_chua_hoc, so_tien_hoan } = req.body;
+
     if (
-      !ghi_danh_id ||
-      !Number.isInteger(Number(ghi_danh_id)) ||
-      Number(ghi_danh_id) <= 0 ||
-      !buoi_hoc_id ||
-      !Number.isInteger(Number(buoi_hoc_id)) ||
-      Number(buoi_hoc_id) <= 0 ||
+      !dang_ky_lo_trinh_id ||
+      !Number.isInteger(Number(dang_ky_lo_trinh_id)) ||
+      Number(dang_ky_lo_trinh_id) <= 0 ||
       !ly_do ||
       String(ly_do).trim() === ''
     ) {
-      return fail(res, 'Vui lòng cung cấp đầy đủ thông tin ghi danh, buổi học và lý do xin nghỉ.', 400);
+      return fail(res, 'Vui lòng cung cấp mã đăng ký lộ trình và lý do xin nghỉ học.', 400);
     }
-    const check = await pool.query(`
-      select * from don_xin_nghi where ghi_danh_id = $1 and buoi_hoc_id = $2
-      `, [ghi_danh_id, buoi_hoc_id]);
-    if(check.rows.length > 0) return fail(res, 'Bạn đã gửi đơn xin nghỉ cho buổi học này rồi.', 409);
-    const result = await pool.query(`INSERT INTO don_xin_nghi (ghi_danh_id, buoi_hoc_id, ly_do, trang_thai)
-      VALUES ($1, $2, $3, 'Chờ duyệt') RETURNING *`,[ghi_danh_id, buoi_hoc_id, ly_do]);
-    return ok(res, result.rows[0], 'Gửi đơn xin nghỉ thành công.', 201);
+
+    const check = await pool.query(
+      `SELECT id FROM don_xin_nghi_hoc WHERE dang_ky_lo_trinh_id = $1 AND trang_thai_duyet = 'Chờ duyệt'`,
+      [Number(dang_ky_lo_trinh_id)]
+    );
+    if (check.rows.length > 0) {
+      return fail(res, 'Đăng ký lộ trình này đã có đơn xin nghỉ đang chờ duyệt.', 409);
+    }
+
+    const result = await pool.query(
+      `INSERT INTO don_xin_nghi_hoc (
+         dang_ky_lo_trinh_id, ly_do, trang_thai_duyet, so_buoi_chua_hoc, so_tien_hoan
+       )
+       VALUES ($1, $2, 'Chờ duyệt', $3, $4)
+       RETURNING *`,
+      [
+        Number(dang_ky_lo_trinh_id),
+        String(ly_do).trim(),
+        so_buoi_chua_hoc !== undefined ? Number(so_buoi_chua_hoc) : 0,
+        so_tien_hoan !== undefined ? Number(so_tien_hoan) : 0,
+      ]
+    );
+
+    return ok(res, result.rows[0], 'Gửi đơn xin nghỉ học thành công.', 201);
   } catch (error) {
     next(error);
   }
@@ -79,58 +99,56 @@ const duyetDonVaXepHocBu = async (req, res, next) => {
   const client = await pool.connect();
   try {
     const donId = Number(req.params.id);
-    const {
-      trang_thai,
-      nguoi_duyet_id,
-      ghi_chu_duyet,
-      xep_hoc_bu,
-      giang_vien_id,
-      phong_hoc_id,
-      ngay_hoc_bu,
-      ca_hoc_bu,
-    } = req.body;
+    if (!Number.isInteger(donId) || donId <= 0) {
+      return fail(res, 'ID đơn xin nghỉ không hợp lệ.', 400);
+    }
 
-    if (!['Đã duyệt', 'Từ chối'].includes(trang_thai)) {
+    const { trang_thai_duyet, so_buoi_chua_hoc, so_tien_hoan } = req.body;
+    if (!['Đã duyệt', 'Từ chối'].includes(trang_thai_duyet)) {
       return fail(res, 'Trạng thái duyệt chỉ nhận "Đã duyệt" hoặc "Từ chối".', 400);
     }
 
     await client.query('BEGIN');
 
+    const nguoiDuyetId = await getNhanVienIdFromUser(client, req.user);
+
     const donRes = await client.query(
-      `UPDATE don_xin_nghi
-       SET trang_thai = $1, nguoi_duyet_id = $2, ghi_chu_duyet = $3, ngay_duyet = CURRENT_DATE
-       WHERE id = $4
+      `UPDATE don_xin_nghi_hoc
+       SET trang_thai_duyet = $1,
+           nguoi_duyet_id = $2,
+           ngay_duyet = CURRENT_DATE,
+           so_buoi_chua_hoc = COALESCE($3, so_buoi_chua_hoc),
+           so_tien_hoan = COALESCE($4, so_tien_hoan)
+       WHERE id = $5
        RETURNING *`,
-      [trang_thai, nguoi_duyet_id ? Number(nguoi_duyet_id) : null, ghi_chu_duyet?.trim() || null, donId]
+      [
+        trang_thai_duyet,
+        nguoiDuyetId,
+        so_buoi_chua_hoc !== undefined ? Number(so_buoi_chua_hoc) : null,
+        so_tien_hoan !== undefined ? Number(so_tien_hoan) : null,
+        donId,
+      ]
     );
 
     if (donRes.rows.length === 0) {
       await client.query('ROLLBACK');
-      return fail(res, 'Không tìm thấy đơn xin nghỉ.', 404);
+      return fail(res, 'Không tìm thấy đơn xin nghỉ học.', 404);
     }
 
     const don = donRes.rows[0];
-    let lichHocBu = null;
-
-    if (trang_thai === 'Đã duyệt' && xep_hoc_bu) {
-      if (!giang_vien_id || !phong_hoc_id || !ngay_hoc_bu || !ca_hoc_bu) {
-        await client.query('ROLLBACK');
-        return fail(res, 'Vui lòng nhập đủ giảng viên, phòng học, ngày và ca học bù.', 400);
-      }
-
-      const buRes = await client.query(
-        `INSERT INTO lich_hoc_bu (
-          don_xin_nghi_id, ghi_danh_id, giang_vien_id, phong_hoc_id, ngay_hoc_bu, ca_hoc_bu, trang_thai
-        )
-        VALUES ($1, $2, $3, $4, $5, $6, 'Đã xếp lịch')
-        RETURNING *`,
-        [donId, don.ghi_danh_id, Number(giang_vien_id), Number(phong_hoc_id), ngay_hoc_bu, ca_hoc_bu.trim()]
+    if (trang_thai_duyet === 'Đã duyệt') {
+      await client.query(
+        `UPDATE dang_ky_lo_trinh SET trang_thai = 'Nghỉ học' WHERE id = $1`,
+        [don.dang_ky_lo_trinh_id]
       );
-      lichHocBu = buRes.rows[0];
+      await client.query(
+        `UPDATE ghi_danh SET trang_thai = 'Nghỉ học' WHERE dang_ky_lo_trinh_id = $1 AND trang_thai = 'Đang học'`,
+        [don.dang_ky_lo_trinh_id]
+      );
     }
 
     await client.query('COMMIT');
-    return ok(res, { don_xin_nghi: don, lich_hoc_bu: lichHocBu }, `Đã cập nhật trạng thái đơn thành "${trang_thai}".`);
+    return ok(res, don, `Đã cập nhật trạng thái đơn thành "${trang_thai_duyet}".`);
   } catch (error) {
     await client.query('ROLLBACK');
     next(error);
@@ -142,50 +160,65 @@ const duyetDonVaXepHocBu = async (req, res, next) => {
 const phanCongDayThay = async (req, res, next) => {
   const client = await pool.connect();
   try {
-    const { buoi_hoc_id, giang_vien_day_thay_id, nguoi_phan_cong_id, ly_do } = req.body;
+    const { buoi_hoc_id, giang_vien_id, tao_buoi_bu, ngay_hoc_moi, ca_hoc_moi, ly_do_nghi } = req.body;
 
-    if (!buoi_hoc_id || !giang_vien_day_thay_id) {
-      return fail(res, 'Vui lòng chọn buổi học và giảng viên dạy thay.', 400);
+    if (!buoi_hoc_id || !Number.isInteger(Number(buoi_hoc_id))) {
+      return fail(res, 'Vui lòng chọn buổi học hợp lệ.', 400);
     }
 
     await client.query('BEGIN');
 
-    const bhRes = await client.query(
-      `SELECT bh.id, lh.giang_vien_id AS giang_vien_goc_id
-       FROM buoi_hoc bh
-       JOIN lop_hoc lh ON bh.lop_hoc_id = lh.id
-       WHERE bh.id = $1`,
-      [Number(buoi_hoc_id)]
-    );
-
+    const bhRes = await client.query(`SELECT * FROM buoi_hoc WHERE id = $1`, [Number(buoi_hoc_id)]);
     if (bhRes.rows.length === 0) {
       await client.query('ROLLBACK');
       return fail(res, 'Không tìm thấy buổi học.', 404);
     }
+    const bhGoc = bhRes.rows[0];
 
-    const giangVienGocId = bhRes.rows[0].giang_vien_goc_id;
-    if (Number(giang_vien_day_thay_id) === Number(giangVienGocId)) {
-      await client.query('ROLLBACK');
-      return fail(res, 'Giảng viên dạy thay không được trùng với giảng viên phụ trách lớp.', 400);
+    if (tao_buoi_bu) {
+      if (!ngay_hoc_moi || !ca_hoc_moi) {
+        await client.query('ROLLBACK');
+        return fail(res, 'Vui lòng nhập ngày học mới và ca học mới cho buổi học bù.', 400);
+      }
+
+      await client.query(
+        `UPDATE buoi_hoc SET trang_thai = 'Nghỉ', ly_do_nghi = $1 WHERE id = $2`,
+        [ly_do_nghi?.trim() || 'Dời lịch học bù', bhGoc.id]
+      );
+
+      const buoiBuRes = await client.query(
+        `INSERT INTO buoi_hoc (lop_hoc_id, giang_vien_id, buoi_goc_id, ngay_hoc, ca_hoc, trang_thai)
+         VALUES ($1, $2, $3, $4, $5, 'Chưa diễn ra')
+         RETURNING *`,
+        [
+          bhGoc.lop_hoc_id,
+          giang_vien_id ? Number(giang_vien_id) : bhGoc.giang_vien_id,
+          bhGoc.id,
+          ngay_hoc_moi,
+          String(ca_hoc_moi).trim(),
+        ]
+      );
+
+      await client.query('COMMIT');
+      return ok(res, buoiBuRes.rows[0], 'Đã báo nghỉ buổi gốc và tạo buổi học bù thành công.', 201);
     }
 
-    const pcRes = await client.query(
-      `INSERT INTO phan_cong_day_thay (
-        buoi_hoc_id, giang_vien_goc_id, giang_vien_day_thay_id, nguoi_phan_cong_id, ly_do, trang_thai
-      )
-      VALUES ($1, $2, $3, $4, $5, 'Đã phân công')
-      RETURNING *`,
-      [
-        Number(buoi_hoc_id),
-        giangVienGocId,
-        Number(giang_vien_day_thay_id),
-        nguoi_phan_cong_id ? Number(nguoi_phan_cong_id) : null,
-        ly_do?.trim() || null,
-      ]
+    if (!giang_vien_id || !Number.isInteger(Number(giang_vien_id))) {
+      await client.query('ROLLBACK');
+      return fail(res, 'Vui lòng chọn giảng viên dạy thay.', 400);
+    }
+
+    const updateRes = await client.query(
+      `UPDATE buoi_hoc
+       SET giang_vien_id = $1,
+           ly_do_nghi = COALESCE($2, ly_do_nghi)
+       WHERE id = $3
+       RETURNING *`,
+      [Number(giang_vien_id), ly_do_nghi?.trim() || null, bhGoc.id]
     );
 
     await client.query('COMMIT');
-    return ok(res, pcRes.rows[0], 'Phân công giảng viên dạy thay thành công.', 201);
+    return ok(res, updateRes.rows[0], 'Phân công giảng viên dạy thay thành công.');
   } catch (error) {
     await client.query('ROLLBACK');
     next(error);

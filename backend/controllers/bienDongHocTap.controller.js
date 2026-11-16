@@ -1,38 +1,34 @@
 const pool = require('../config/db');
 const { ok, fail } = require('../utils/response');
 
-// 1. LẤY DANH SÁCH BẢO LƯU (Đã viết sẵn)
 const getAllBaoLuu = async (req, res, next) => {
   try {
-    const { trang_thai, keyword } = req.query;
+    const { keyword } = req.query;
     const values = [];
-    const conditions = [];
+    const conditions = [`dk.trang_thai = 'Bảo lưu'`];
 
-    if (trang_thai && String(trang_thai).trim() !== '') {
-      values.push(String(trang_thai).trim());
-      conditions.push(`bl.trang_thai = $${values.length}`);
-    }
     if (keyword && String(keyword).trim() !== '') {
       values.push(`%${String(keyword).trim()}%`);
       conditions.push(`(nd.ho_ten ILIKE $${values.length} OR hv.ma_hoc_vien ILIKE $${values.length})`);
     }
 
-    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
-
     const result = await pool.query(
       `SELECT 
-         bl.*,
-         lh.ten_lop,
+         dk.*,
          hv.ma_hoc_vien,
-         nd.ho_ten AS ten_hoc_vien
-       FROM bao_luu bl
-       JOIN ghi_danh gd ON bl.ghi_danh_id = gd.id
-       JOIN lop_hoc lh ON gd.lop_hoc_id = lh.id
-       JOIN dang_ky_lo_trinh dk ON gd.dang_ky_lo_trinh_id = dk.id
+         nd.ho_ten AS ten_hoc_vien,
+         kh.ten_khoa_hoc,
+         (
+           SELECT nk.ly_do FROM nhat_ky_thao_tac nk
+           WHERE nk.bang_tac_dong = 'dang_ky_lo_trinh' AND nk.ban_ghi_id = dk.id AND nk.hanh_dong = 'BAO_LUU'
+           ORDER BY nk.thoi_gian DESC LIMIT 1
+         ) AS ly_do_bao_luu
+       FROM dang_ky_lo_trinh dk
        JOIN hoc_vien hv ON dk.hoc_vien_id = hv.id
        JOIN nguoi_dung nd ON hv.nguoi_dung_id = nd.id
-       ${whereClause}
-       ORDER BY bl.id DESC`,
+       JOIN khoa_hoc kh ON dk.khoa_bat_dau_id = kh.id
+       WHERE ${conditions.join(' AND ')}
+       ORDER BY dk.id DESC`,
       values
     );
 
@@ -42,36 +38,34 @@ const getAllBaoLuu = async (req, res, next) => {
   }
 };
 
-// 2. LẤY DANH SÁCH CHUYỂN LỚP (Đã viết sẵn)
 const getAllChuyenLop = async (req, res, next) => {
   try {
     const { keyword } = req.query;
     const values = [];
-    const conditions = [];
+    const conditions = [`nk.hanh_dong = 'CHUYEN_LOP'`];
 
     if (keyword && String(keyword).trim() !== '') {
       values.push(`%${String(keyword).trim()}%`);
       conditions.push(`(nd.ho_ten ILIKE $${values.length} OR hv.ma_hoc_vien ILIKE $${values.length})`);
     }
 
-    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
-
     const result = await pool.query(
       `SELECT 
-         cl.*,
+         nk.id,
+         nk.ly_do,
+         nk.thoi_gian AS ngay_chuyen,
+         gd.id AS ghi_danh_moi_id,
+         lh.ten_lop AS ten_lop_moi,
          hv.ma_hoc_vien,
-         nd.ho_ten AS ten_hoc_vien,
-         lh_cu.ten_lop AS ten_lop_cu,
-         lh_moi.ten_lop AS ten_lop_moi
-       FROM chuyen_lop cl
-       JOIN ghi_danh gd_cu ON cl.ghi_danh_cu_id = gd_cu.id
-       JOIN dang_ky_lo_trinh dk ON gd_cu.dang_ky_lo_trinh_id = dk.id
+         nd.ho_ten AS ten_hoc_vien
+       FROM nhat_ky_thao_tac nk
+       JOIN ghi_danh gd ON nk.ban_ghi_id = gd.id
+       JOIN lop_hoc lh ON gd.lop_hoc_id = lh.id
+       JOIN dang_ky_lo_trinh dk ON gd.dang_ky_lo_trinh_id = dk.id
        JOIN hoc_vien hv ON dk.hoc_vien_id = hv.id
        JOIN nguoi_dung nd ON hv.nguoi_dung_id = nd.id
-       JOIN lop_hoc lh_cu ON cl.lop_cu_id = lh_cu.id
-       JOIN lop_hoc lh_moi ON cl.lop_moi_id = lh_moi.id
-       ${whereClause}
-       ORDER BY cl.id DESC`,
+       WHERE ${conditions.join(' AND ')}
+       ORDER BY nk.thoi_gian DESC`,
       values
     );
 
@@ -82,53 +76,47 @@ const getAllChuyenLop = async (req, res, next) => {
 };
 
 const createBaoLuu = async (req, res, next) => {
-  const { ghi_danh_id, ngay_bat_dau, ngay_ket_thuc_du_kien, ly_do } = req.body;
+  const { dang_ky_lo_trinh_id, ly_do } = req.body;
 
-  if (!ghi_danh_id || !Number.isInteger(Number(ghi_danh_id)) || !ngay_bat_dau || !ly_do || !String(ly_do).trim()) {
-    return fail(res, 'Vui lòng nhập đủ thông tin ghi danh, ngày bắt đầu và lý do bảo lưu.', 400);
+  if (!dang_ky_lo_trinh_id || !Number.isInteger(Number(dang_ky_lo_trinh_id)) || !ly_do || String(ly_do).trim() === '') {
+    return fail(res, 'Vui lòng cung cấp mã đăng ký lộ trình và lý do bảo lưu.', 400);
   }
 
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
 
-    const result = await client.query(
-      `SELECT id, trang_thai FROM ghi_danh WHERE id = $1`,
-      [Number(ghi_danh_id)]
+    const dkRes = await client.query(
+      `SELECT id, trang_thai FROM dang_ky_lo_trinh WHERE id = $1`,
+      [Number(dang_ky_lo_trinh_id)]
     );
-
-    if (result.rows.length === 0) {
+    if (dkRes.rows.length === 0) {
       await client.query('ROLLBACK');
-      return fail(res, 'Không tìm thấy hồ sơ ghi danh.', 404);
+      return fail(res, 'Không tìm thấy hồ sơ đăng ký lộ trình.', 404);
     }
-
-    if (result.rows[0].trang_thai !== 'Đang học') {
+    if (dkRes.rows[0].trang_thai !== 'Đang học') {
       await client.query('ROLLBACK');
       return fail(res, 'Chỉ học viên đang học mới được phép bảo lưu.', 400);
     }
 
-    const nguoiDuyetId = req.user?.id || null;
-
-    const blRes = await client.query(
-      `INSERT INTO bao_luu (ghi_danh_id, ngay_bat_dau, ngay_ket_thuc_du_kien, ly_do, nguoi_duyet_id, trang_thai)
-       VALUES ($1, $2, $3, $4, $5, 'Đang bảo lưu')
-       RETURNING *`,
-      [
-        Number(ghi_danh_id),
-        ngay_bat_dau,
-        ngay_ket_thuc_du_kien || null,
-        String(ly_do).trim(),
-        nguoiDuyetId,
-      ]
+    const updatedDk = await client.query(
+      `UPDATE dang_ky_lo_trinh SET trang_thai = 'Bảo lưu' WHERE id = $1 RETURNING *`,
+      [Number(dang_ky_lo_trinh_id)]
     );
 
     await client.query(
-      `UPDATE ghi_danh SET trang_thai = 'Bảo lưu' WHERE id = $1`,
-      [Number(ghi_danh_id)]
+      `UPDATE ghi_danh SET trang_thai = 'Bảo lưu' WHERE dang_ky_lo_trinh_id = $1 AND trang_thai = 'Đang học'`,
+      [Number(dang_ky_lo_trinh_id)]
+    );
+
+    await client.query(
+      `INSERT INTO nhat_ky_thao_tac (tai_khoan_id, hanh_dong, bang_tac_dong, ban_ghi_id, ly_do)
+       VALUES ($1, 'BAO_LUU', 'dang_ky_lo_trinh', $2, $3)`,
+      [req.user?.id || null, Number(dang_ky_lo_trinh_id), String(ly_do).trim()]
     );
 
     await client.query('COMMIT');
-    return ok(res, blRes.rows[0], 'Tạo hồ sơ bảo lưu thành công.', 201);
+    return ok(res, updatedDk.rows[0], 'Bảo lưu lộ trình học thành công.', 201);
   } catch (error) {
     await client.query('ROLLBACK');
     next(error);
@@ -161,7 +149,7 @@ const createChuyenLop = async (req, res, next) => {
     }
 
     const lopMoiRes = await client.query(
-      `SELECT lh.id, lh.si_so_toi_da,
+      `SELECT lh.id, lh.ten_lop, lh.si_so_toi_da,
               (SELECT COUNT(*)::int FROM ghi_danh WHERE lop_hoc_id = lh.id AND trang_thai = 'Đang học') AS si_so_hien_tai
        FROM lop_hoc lh WHERE lh.id = $1`,
       [Number(lop_moi_id)]
@@ -184,22 +172,16 @@ const createChuyenLop = async (req, res, next) => {
       [gdCu.dang_ky_lo_trinh_id, Number(lop_moi_id)]
     );
 
-    const clRes = await client.query(
-      `INSERT INTO chuyen_lop (ghi_danh_cu_id, ghi_danh_moi_id, lop_cu_id, lop_moi_id, ly_do, nguoi_thuc_hien_id)
-       VALUES ($1, $2, $3, $4, $5, $6)
-       RETURNING *`,
-      [
-        gdCu.id,
-        gdMoiRes.rows[0].id,
-        gdCu.lop_hoc_id,
-        Number(lop_moi_id),
-        ly_do?.trim() || null,
-        req.user?.id || null,
-      ]
+    const noiDungLog = `Chuyển từ lớp ID ${gdCu.lop_hoc_id} sang lớp ${lopMoiRes.rows[0].ten_lop}${ly_do ? ': ' + String(ly_do).trim() : ''}`;
+
+    await client.query(
+      `INSERT INTO nhat_ky_thao_tac (tai_khoan_id, hanh_dong, bang_tac_dong, ban_ghi_id, ly_do)
+       VALUES ($1, 'CHUYEN_LOP', 'ghi_danh', $2, $3)`,
+      [req.user?.id || null, gdMoiRes.rows[0].id, noiDungLog]
     );
 
     await client.query('COMMIT');
-    return ok(res, { chuyen_lop: clRes.rows[0], ghi_danh_moi: gdMoiRes.rows[0] }, 'Chuyển lớp thành công.', 201);
+    return ok(res, gdMoiRes.rows[0], 'Chuyển lớp thành công.', 201);
   } catch (error) {
     await client.query('ROLLBACK');
     next(error);

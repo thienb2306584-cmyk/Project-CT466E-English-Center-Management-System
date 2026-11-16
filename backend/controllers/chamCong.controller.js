@@ -25,13 +25,11 @@ const getAllChamCong = async (req, res, next) => {
     const result = await pool.query(
       `SELECT 
          cc.*,
-         nv.ma_nhan_vien, nv.chuc_vu,
-         nd.ho_ten AS ten_nhan_vien,
-         bh.ca_hoc
+         nv.ma_nhan_vien,
+         nd.ho_ten AS ten_nhan_vien
        FROM cham_cong cc
        JOIN nhan_vien nv ON cc.nhan_vien_id = nv.id
        JOIN nguoi_dung nd ON nv.nguoi_dung_id = nd.id
-       LEFT JOIN buoi_hoc bh ON cc.buoi_hoc_id = bh.id
        ${whereClause}
        ORDER BY cc.ngay_cham_cong DESC, cc.id DESC`,
       values
@@ -45,45 +43,34 @@ const getAllChamCong = async (req, res, next) => {
 
 const createChamCong = async (req, res, next) => {
   try {
-    const { nhan_vien_id, buoi_hoc_id, ngay_cham_cong, so_cong, trang_thai, ghi_chu } = req.body;
+    const { nhan_vien_id, ngay_cham_cong, gio_vao, gio_ra, trang_thai } = req.body;
 
-    if (
-      !nhan_vien_id ||
-      !Number.isInteger(Number(nhan_vien_id)) ||
-      Number(nhan_vien_id) <= 0 ||
-      !ngay_cham_cong ||
-      String(ngay_cham_cong).trim() === ''
-    ) {
-      return fail(res, 'Vui lòng cung cấp nhân viên hợp lệ và ngày chấm công.', 400);
+    if (!nhan_vien_id || !Number.isInteger(Number(nhan_vien_id)) || Number(nhan_vien_id) <= 0) {
+      return fail(res, 'Vui lòng chọn nhân viên hợp lệ.', 400);
     }
 
-    const hasBuoiHoc = buoi_hoc_id !== undefined && buoi_hoc_id !== null && String(buoi_hoc_id).trim() !== '';
-    if (hasBuoiHoc) {
-      if (!Number.isInteger(Number(buoi_hoc_id)) || Number(buoi_hoc_id) <= 0) {
-        return fail(res, 'ID buổi học không hợp lệ.', 400);
-      }
+    const ngay = ngay_cham_cong && String(ngay_cham_cong).trim() !== ''
+      ? String(ngay_cham_cong).trim()
+      : new Date().toISOString().slice(0, 10);
 
-      const check = await pool.query(
-        `SELECT id FROM cham_cong WHERE buoi_hoc_id = $1 AND nhan_vien_id = $2`,
-        [Number(buoi_hoc_id), Number(nhan_vien_id)]
-      );
-
-      if (check.rows.length > 0) {
-        return fail(res, 'Buổi học này đã được chấm công cho giảng viên rồi.', 409);
-      }
+    const check = await pool.query(
+      `SELECT id FROM cham_cong WHERE nhan_vien_id = $1 AND ngay_cham_cong = $2`,
+      [Number(nhan_vien_id), ngay]
+    );
+    if (check.rows.length > 0) {
+      return fail(res, 'Nhân viên này đã được chấm công trong ngày đã chọn.', 409);
     }
 
     const result = await pool.query(
-      `INSERT INTO cham_cong (nhan_vien_id, buoi_hoc_id, ngay_cham_cong, so_cong, trang_thai, ghi_chu)
-       VALUES ($1, $2, $3, $4, $5, $6)
+      `INSERT INTO cham_cong (nhan_vien_id, ngay_cham_cong, gio_vao, gio_ra, trang_thai)
+       VALUES ($1, $2, $3, $4, $5)
        RETURNING *`,
       [
         Number(nhan_vien_id),
-        hasBuoiHoc ? Number(buoi_hoc_id) : null,
-        ngay_cham_cong,
-        so_cong !== undefined && String(so_cong).trim() !== '' ? Number(so_cong) : 1,
-        trang_thai?.trim() || 'Có mặt',
-        ghi_chu?.trim() || null,
+        ngay,
+        gio_vao && String(gio_vao).trim() !== '' ? String(gio_vao).trim() : null,
+        gio_ra && String(gio_ra).trim() !== '' ? String(gio_ra).trim() : null,
+        trang_thai && String(trang_thai).trim() !== '' ? String(trang_thai).trim() : 'Có mặt',
       ]
     );
 

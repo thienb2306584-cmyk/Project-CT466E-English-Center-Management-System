@@ -3,44 +3,46 @@ const { ok, fail } = require('../utils/response');
 
 const getAllBangLuong = async (req, res, next) => {
   try {
-    const { thang, nam, trang_thai } = req.query;
+    const { thang_nam, thang, nam, trang_thai_duyet } = req.query;
     const values = [];
     const conditions = [];
 
-    if (thang && String(thang).trim() !== '' && Number.isInteger(Number(thang))) {
-      values.push(Number(thang));
-      conditions.push(`bl.thang = $${values.length}`);
+    if (thang_nam && String(thang_nam).trim() !== '') {
+      values.push(String(thang_nam).trim());
+      conditions.push(`l.thang_nam = $${values.length}`);
+    } else if (thang && nam && Number.isInteger(Number(thang)) && Number.isInteger(Number(nam))) {
+      const formatted = `${String(Number(thang)).padStart(2, '0')}/${Number(nam)}`;
+      values.push(formatted);
+      conditions.push(`l.thang_nam = $${values.length}`);
     }
-    if (nam && String(nam).trim() !== '' && Number.isInteger(Number(nam))) {
-      values.push(Number(nam));
-      conditions.push(`bl.nam = $${values.length}`);
-    }
-    if (trang_thai && String(trang_thai).trim() !== '') {
-      values.push(String(trang_thai).trim());
-      conditions.push(`bl.trang_thai = $${values.length}`);
+
+    if (trang_thai_duyet && String(trang_thai_duyet).trim() !== '') {
+      values.push(String(trang_thai_duyet).trim());
+      conditions.push(`l.trang_thai_duyet = $${values.length}`);
     }
 
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
     const result = await pool.query(
       `SELECT 
-         bl.*,
-         nv.ma_nhan_vien, nv.chuc_vu,
+         l.*,
+         nv.ma_nhan_vien,
          nd.ho_ten AS ten_nhan_vien
-       FROM bang_luong bl
-       JOIN nhan_vien nv ON bl.nhan_vien_id = nv.id
+       FROM luong l
+       JOIN nhan_vien nv ON l.nhan_vien_id = nv.id
        JOIN nguoi_dung nd ON nv.nguoi_dung_id = nd.id
        ${whereClause}
-       ORDER BY bl.nam DESC, bl.thang DESC, nd.ho_ten ASC`,
+       ORDER BY l.id DESC`,
       values
     );
 
-    return ok(res, result.rows, 'Lấy danh sách bảng lương thành công.');
+    return ok(res, result.rows, 'Lấy danh sách lương thành công.');
   } catch (error) {
     next(error);
   }
 };
 
+// 2. TỰ ĐỘNG TÍNH LƯƠNG THÁNG
 const tinhLuongThang = async (req, res, next) => {
   const client = await pool.connect();
   try {
@@ -52,6 +54,7 @@ const tinhLuongThang = async (req, res, next) => {
       return fail(res, 'Tháng hoặc năm tính lương không hợp lệ.', 400);
     }
 
+    const thangNam = `${String(m).padStart(2, '0')}/${y}`;
     await client.query('BEGIN');
 
     const nvRes = await client.query(
@@ -65,7 +68,6 @@ const tinhLuongThang = async (req, res, next) => {
          ON nv.id = cc.nhan_vien_id
          AND EXTRACT(MONTH FROM cc.ngay_cham_cong) = $1
          AND EXTRACT(YEAR FROM cc.ngay_cham_cong) = $2
-       WHERE nv.trang_thai = 'Đang làm việc'
        GROUP BY nv.id, nv.luong_co_ban, nv.don_gia_day`,
       [m, y]
     );
@@ -73,26 +75,29 @@ const tinhLuongThang = async (req, res, next) => {
     const danhSachLuong = [];
     for (const nv of nvRes.rows) {
       const luongCoBan = Number(nv.luong_co_ban);
-      const donGiaDay = Number(nv.don_gia_day);
+      const donGia = Number(nv.don_gia_day);
       const tongCong = Number(nv.tong_so_cong);
-      const tongThucLanh = luongCoBan + tongCong * donGiaDay;
+      const tongTien = luongCoBan + tongCong * donGia;
 
       await client.query(
-        `DELETE FROM bang_luong WHERE nhan_vien_id = $1 AND thang = $2 AND nam = $3 AND trang_thai = 'Chưa chi trả'`,
-        [nv.nhan_vien_id, m, y]
+        `DELETE FROM luong WHERE nhan_vien_id = $1 AND thang_nam = $2 AND trang_thai_duyet = 'Chờ duyệt'`,
+        [nv.nhan_vien_id, thangNam]
       );
 
       const insertRes = await client.query(
-        `INSERT INTO bang_luong (nhan_vien_id, thang, nam, tong_so_cong, luong_co_ban, tong_luong, trang_thai)
-         VALUES ($1, $2, $3, $4, $5, $6, 'Chưa chi trả')
+        `INSERT INTO luong (
+           nhan_vien_id, loai_giao_dich, thang_nam,
+           so_gio_can_cu, so_cong_can_cu, don_gia, so_tien, trang_thai_duyet
+         )
+         VALUES ($1, 'Lương tháng', $2, 0, $3, $4, $5, 'Chờ duyệt')
          RETURNING *`,
-        [nv.nhan_vien_id, m, y, tongCong, luongCoBan, tongThucLanh]
+        [nv.nhan_vien_id, thangNam, tongCong, donGia, tongTien]
       );
       danhSachLuong.push(insertRes.rows[0]);
     }
 
     await client.query('COMMIT');
-    return ok(res, danhSachLuong, `Đã chốt bảng lương tháng ${m}/${y} cho ${danhSachLuong.length} nhân sự.`, 201);
+    return ok(res, danhSachLuong, `Đã chốt bảng lương tháng ${thangNam} cho ${danhSachLuong.length} nhân sự.`, 201);
   } catch (error) {
     await client.query('ROLLBACK');
     next(error);
@@ -101,28 +106,41 @@ const tinhLuongThang = async (req, res, next) => {
   }
 };
 
-
 const xacNhanChiTraLuong = async (req, res, next) => {
-    try {
-        const id = req.params.id;
-        if(!id || id <= 0 || !Number.isInteger(Number(id))){
-            return fail(res,'Phiếu lương không hợp lệ', 404);
-        }
-
-        const query = await pool.query(
-            `
-            UPDATE bang_luong
-            SET trang_thai = 'Đã chi trả',
-            ngay_chi_tra = CURRENT_DATE,
-            WHERE id = $1
-            RETURNING *
-            `, [id]
-        );
-        if(query.rows.length === 0) return fail(res,'Không tìm thấy phiếu lương', 404);
-        return ok(res, query.rows[0], 'Xác nhận chi trả lương thành công.');
-    } catch (error) {
-        next(error);
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return fail(res, 'ID phiếu lương không hợp lệ.', 400);
     }
+
+    let nguoiDuyetNvId = null;
+    if (req.user?.id) {
+      const nvDuyet = await pool.query(
+        `SELECT id FROM nhan_vien WHERE nguoi_dung_id = $1`,
+        [req.user.id]
+      );
+      if (nvDuyet.rows.length > 0) {
+        nguoiDuyetNvId = nvDuyet.rows[0].id;
+      }
+    }
+
+    const result = await pool.query(
+      `UPDATE luong
+       SET trang_thai_duyet = 'Đã duyệt',
+           nguoi_duyet_id = $1
+       WHERE id = $2
+       RETURNING *`,
+      [nguoiDuyetNvId, id]
+    );
+
+    if (result.rows.length === 0) {
+      return fail(res, 'Không tìm thấy phiếu lương.', 404);
+    }
+
+    return ok(res, result.rows[0], 'Xác nhận duyệt chi trả lương thành công.');
+  } catch (error) {
+    next(error);
+  }
 };
 
 module.exports = {
