@@ -2,52 +2,54 @@ const pool = require('../config/db');
 const { ok, fail } = require('../utils/response');
 
 const getAllLopHoc = async (req, res, next) => {
-    try {
-        const {keyword, khoa_hoc_id, trang_thai} = req.query;
-        const values = [];
-        const conditions = [];
-        
-        if (keyword && keyword.trim() !== '') {
-            values.push(`%${keyword.trim()}%`);
-            conditions.push(`(lh.ten_lop ILIKE $${values.length})`);
-        }
-        if (khoa_hoc_id && String(khoa_hoc_id).trim() !== '' && Number.isInteger(Number(khoa_hoc_id))) {
-            values.push(Number(khoa_hoc_id));
-            conditions.push(`lh.khoa_hoc_id = $${values.length}`);
-        }
-        if (trang_thai && String(trang_thai).trim() !== '') {
-            values.push(String(trang_thai).trim());
-            conditions.push(`lh.trang_thai = $${values.length}`);
-        }
-        const whereClause = conditions.length > 0? `WHERE ${conditions.join(' AND ')}` : '';
-        
-        const query = `
-            SELECT 
-                lh.*,
-                kh.ten_khoa_hoc,
-                kh.so_buoi,
-                ph.ten_phong,
-                nd.ho_ten AS ten_giang_vien,
-                COUNT(gd.id) FILTER (WHERE gd.trang_thai = 'Đang học')::INT AS si_so_hien_tai
-            FROM lop_hoc lh
-            JOIN khoa_hoc kh ON lh.khoa_hoc_id = kh.id
-            LEFT JOIN phong_hoc ph ON lh.phong_hoc_id = ph.id
-            LEFT JOIN nhan_vien nv ON lh.giang_vien_id = nv.id
-            LEFT JOIN nguoi_dung nd ON nv.nguoi_dung_id = nd.id
-            LEFT JOIN ghi_danh gd ON gd.lop_hoc_id = lh.id
-            ${whereClause}
-            GROUP BY lh.id, kh.ten_khoa_hoc, kh.so_buoi, ph.ten_phong, nd.ho_ten
-            ORDER BY lh.id DESC
-        `;
-        const result = await pool.query(query, values);
-        return ok(res, result.rows, 'Lấy danh sách lớp học thành công.');
-    } catch (error) {
-        
+  try {
+    const { keyword, khoa_hoc_id, trang_thai } = req.query;
+    const values = [];
+    // Mặc định ẩn các lớp đã hủy (xóa mềm)
+    const conditions = ["lh.trang_thai != 'Đã hủy'"];
+
+    if (keyword && keyword.trim() !== '') {
+      values.push(`%${keyword.trim()}%`);
+      conditions.push(`lh.ten_lop ILIKE $${values.length}`);
     }
+    if (khoa_hoc_id && String(khoa_hoc_id).trim() !== '' && Number.isInteger(Number(khoa_hoc_id))) {
+      values.push(Number(khoa_hoc_id));
+      conditions.push(`lh.khoa_hoc_id = $${values.length}`);
+    }
+    if (trang_thai && String(trang_thai).trim() !== '') {
+      values.push(String(trang_thai).trim());
+      conditions.push(`lh.trang_thai = $${values.length}`);
+    }
+
+    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+
+    const query = `
+      SELECT 
+        lh.*,
+        kh.ten_khoa_hoc,
+        kh.so_buoi,
+        ph.ten_phong,
+        nd.ho_ten AS ten_giang_vien,
+        COUNT(gd.id) FILTER (WHERE gd.trang_thai = 'Đang học')::INT AS si_so_hien_tai
+      FROM lop_hoc lh
+      JOIN khoa_hoc kh ON lh.khoa_hoc_id = kh.id
+      LEFT JOIN phong_hoc ph ON lh.phong_hoc_id = ph.id
+      LEFT JOIN nhan_vien nv ON lh.giang_vien_id = nv.id
+      LEFT JOIN nguoi_dung nd ON nv.nguoi_dung_id = nd.id
+      LEFT JOIN ghi_danh gd ON gd.lop_hoc_id = lh.id
+      ${whereClause}
+      GROUP BY lh.id, kh.ten_khoa_hoc, kh.so_buoi, ph.ten_phong, nd.ho_ten
+      ORDER BY lh.id DESC
+    `;
+    const result = await pool.query(query, values);
+    return ok(res, result.rows, 'Lấy danh sách lớp học thành công.');
+  } catch (error) {
+    next(error);
+  }
 };
 
 const getLopHocById = async (req, res, next) => {
-    try {
+  try {
     const lopHocId = Number(req.params.id);
     if (!Number.isInteger(lopHocId) || lopHocId <= 0) {
       return fail(res, 'ID lớp học không hợp lệ.', 400);
@@ -60,7 +62,7 @@ const getLopHocById = async (req, res, next) => {
        LEFT JOIN phong_hoc ph ON lh.phong_hoc_id = ph.id
        LEFT JOIN nhan_vien nv ON lh.giang_vien_id = nv.id
        LEFT JOIN nguoi_dung nd ON nv.nguoi_dung_id = nd.id
-       WHERE lh.id = $1`,
+       WHERE lh.id = $1 AND lh.trang_thai != 'Đã hủy'`,
       [lopHocId]
     );
 
@@ -108,11 +110,37 @@ const createLopHoc = async (req, res, next) => {
       return fail(res, 'Sĩ số tối đa phải lớn hơn hoặc bằng sĩ số tối thiểu (và > 0).', 400);
     }
 
-    const khRes = await client.query('SELECT so_buoi FROM khoa_hoc WHERE id = $1', [Number(khoa_hoc_id)]);
+    // 1. Kiểm tra khóa học tồn tại và đang hoạt động
+    const khRes = await client.query(
+      "SELECT so_buoi FROM khoa_hoc WHERE id = $1 AND trang_thai = 'Hoạt động'",
+      [Number(khoa_hoc_id)]
+    );
     if (khRes.rows.length === 0) {
-      return fail(res, 'Khóa học không tồn tại.', 404);
+      return fail(res, 'Khóa học không tồn tại hoặc đã ngừng hoạt động.', 400);
     }
     const soBuoi = khRes.rows[0].so_buoi;
+
+    // 2. Kiểm tra phòng học (nếu có chọn)
+    if (phong_hoc_id) {
+      const phRes = await client.query(
+        "SELECT id FROM phong_hoc WHERE id = $1 AND trang_thai = 'Hoạt động'",
+        [Number(phong_hoc_id)]
+      );
+      if (phRes.rows.length === 0) {
+        return fail(res, 'Phòng học không tồn tại hoặc đã ngừng hoạt động.', 400);
+      }
+    }
+
+    // 3. Kiểm tra giảng viên (nếu có chọn)
+    if (giang_vien_id) {
+      const gvRes = await client.query(
+        "SELECT id FROM nhan_vien WHERE id = $1 AND trang_thai = 'Đang làm việc'",
+        [Number(giang_vien_id)]
+      );
+      if (gvRes.rows.length === 0) {
+        return fail(res, 'Giảng viên không tồn tại hoặc đã nghỉ việc.', 400);
+      }
+    }
 
     const validDays = Array.isArray(thu_trong_tuan)
       ? thu_trong_tuan.map(Number).filter((d) => d >= 2 && d <= 8)
@@ -202,6 +230,26 @@ const updateLopHoc = async (req, res, next) => {
       phong_hoc_id, giang_vien_id, ten_lop,
       si_so_toi_thieu, si_so_toi_da, trang_thai, duong_dan_lop,
     } = req.body;
+
+    if (phong_hoc_id) {
+      const phRes = await pool.query(
+        "SELECT id FROM phong_hoc WHERE id = $1 AND trang_thai = 'Hoạt động'",
+        [Number(phong_hoc_id)]
+      );
+      if (phRes.rows.length === 0) {
+        return fail(res, 'Phòng học không tồn tại hoặc đã ngừng hoạt động.', 400);
+      }
+    }
+
+    if (giang_vien_id) {
+      const gvRes = await pool.query(
+        "SELECT id FROM nhan_vien WHERE id = $1 AND trang_thai = 'Đang làm việc'",
+        [Number(giang_vien_id)]
+      );
+      if (gvRes.rows.length === 0) {
+        return fail(res, 'Giảng viên không tồn tại hoặc đã nghỉ việc.', 400);
+      }
+    }
 
     const result = await pool.query(
       `UPDATE lop_hoc

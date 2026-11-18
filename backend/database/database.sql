@@ -288,3 +288,21 @@ VALUES (
         'HocVien',
         'Học viên theo học tại trung tâm'
     );
+
+    -- 1. Bổ sung cột trạng thái cho các bảng danh mục đào tạo
+ALTER TABLE lo_trinh
+ADD COLUMN trang_thai VARCHAR(30) NOT NULL DEFAULT 'Hoạt động';
+
+ALTER TABLE khoa_hoc
+ADD COLUMN trang_thai VARCHAR(30) NOT NULL DEFAULT 'Hoạt động';
+
+ALTER TABLE phong_hoc
+ADD COLUMN trang_thai VARCHAR(30) NOT NULL DEFAULT 'Hoạt động';
+
+-- 2. Bổ sung cột trạng thái cho hồ sơ học viên (phòng trường hợp cần khóa/ngừng theo dõi hồ sơ)
+ALTER TABLE hoc_vien
+ADD COLUMN trang_thai VARCHAR(30) NOT NULL DEFAULT 'Hoạt động';
+
+select * from lop_hoc;
+
+select * from khoa_hoc

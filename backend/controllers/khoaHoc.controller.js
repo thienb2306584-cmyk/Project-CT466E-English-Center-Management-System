@@ -1,10 +1,16 @@
 const pool = require('../config/db');
 const { ok, fail } = require('../utils/response');
 
+const toNullableNumber = (val) => {
+  if (val === undefined || val === null || String(val).trim() === '') return null;
+  const num = Number(val);
+  return Number.isNaN(num) ? null : num;
+};
+
 const getAllKhoaHoc = async (req, res, next) => {
   try {
     const { lo_trinh_id, keyword } = req.query;
-    const conditions = [];
+    const conditions = ["kh.trang_thai = 'Hoạt động'", "lt.trang_thai = 'Hoạt động'"];
     const values = [];
 
     if (lo_trinh_id && String(lo_trinh_id).trim() !== '' && Number.isInteger(Number(lo_trinh_id))) {
@@ -41,37 +47,45 @@ const createKhoaHoc = async (req, res, next) => {
       so_buoi, hoc_phi_mac_dinh, diem_dau_vao_tu, diem_dau_vao_den,
     } = req.body;
 
-    if (!lo_trinh_id || !ten_khoa_hoc || ten_khoa_hoc.trim() === '') {
+    const loTrinhIdNum = toNullableNumber(lo_trinh_id);
+    if (!loTrinhIdNum || !ten_khoa_hoc || ten_khoa_hoc.trim() === '') {
       return fail(res, 'Vui lòng chọn lộ trình và nhập tên khóa học.', 400);
     }
 
-    const diemTu = diem_dau_vao_tu !== undefined && diem_dau_vao_tu !== '' ? Number(diem_dau_vao_tu) : 0;
-    const diemDen = diem_dau_vao_den !== undefined && diem_dau_vao_den !== '' ? Number(diem_dau_vao_den) : null;
+    const checkLoTrinh = await pool.query(
+      "SELECT id FROM lo_trinh WHERE id = $1 AND trang_thai = 'Hoạt động'",
+      [loTrinhIdNum]
+    );
+    if (checkLoTrinh.rows.length === 0) {
+      return fail(res, 'Lộ trình không tồn tại hoặc đã ngừng hoạt động.', 400);
+    }
+    const thuTuNum = toNullableNumber(thu_tu) ?? 1;
+    const soBuoiNum = toNullableNumber(so_buoi) ?? 1;
+    const hocPhiNum = toNullableNumber(hoc_phi_mac_dinh) ?? 0;
+    const diemTu = toNullableNumber(diem_dau_vao_tu) ?? 0;
+    const diemDen = toNullableNumber(diem_dau_vao_den);
 
-    if (diemDen !== null && diemDen < diemTu) {
-      return fail(res, 'Điểm đầu vào đến phải lớn hơn hoặc bằng điểm đầu vào từ.', 400);
+    if (soBuoiNum <= 0) {
+      return fail(res, 'Số buổi học phải lớn hơn 0.', 400);
+    }
+    if (hocPhiNum < 0) {
+      return fail(res, 'Học phí không được âm.', 400);
+    }
+    if (diemTu < 0 || (diemDen !== null && diemDen < diemTu)) {
+      return fail(res, 'Khoảng điểm đầu vào không hợp lệ (Điểm đến phải >= Điểm từ).', 400);
     }
 
     const result = await pool.query(
-        `INSERT INTO khoa_hoc(lo_trinh_id, ten_khoa_hoc, thu_tu, so_buoi, hoc_phi_mac_dinh, diem_dau_vao_tu, diem_dau_vao_den)
-        VALUES ($1, $2, $3, $4, $5, $6, $7) 
-        RETURNING *`,
-        [
-          Number(lo_trinh_id),
-          ten_khoa_hoc.trim(),
-          thu_tu ? Number(thu_tu) : 1,
-          so_buoi ? Number(so_buoi) : 1,
-          hoc_phi_mac_dinh !== undefined ? Number(hoc_phi_mac_dinh) : 0,
-          diemTu,
-          diemDen,
-        ]
+      `INSERT INTO khoa_hoc (lo_trinh_id, ten_khoa_hoc, thu_tu, so_buoi, hoc_phi_mac_dinh, diem_dau_vao_tu, diem_dau_vao_den)
+       VALUES ($1, $2, $3, $4, $5, $6, $7) 
+       RETURNING *`,
+      [loTrinhIdNum, ten_khoa_hoc.trim(), thuTuNum, soBuoiNum, hocPhiNum, diemTu, diemDen]
     );
-    return ok(res, result.rows[0], 'Thêm khoá học thành công', 201);
+    return ok(res, result.rows[0], 'Thêm khóa học thành công.', 201);
   } catch (error) {
     next(error);
   }
 };
-
 
 const updateKhoaHoc = async (req, res, next) => {
   try {
@@ -82,8 +96,26 @@ const updateKhoaHoc = async (req, res, next) => {
 
     const {
       lo_trinh_id, ten_khoa_hoc, thu_tu,
-      so_buoi, hoc_phi_mac_dinh, diem_dau_vao_tu, diem_dau_vao_den,
+      so_buoi, hoc_phi_mac_dinh, diem_dau_vao_tu, diem_dau_vao_den, trang_thai,
     } = req.body;
+
+    const loTrinhIdNum = toNullableNumber(lo_trinh_id);
+    if (loTrinhIdNum !== null) {
+      const checkLoTrinh = await pool.query(
+        "SELECT id FROM lo_trinh WHERE id = $1 AND trang_thai = 'Hoạt động'",
+        [loTrinhIdNum]
+      );
+      if (checkLoTrinh.rows.length === 0) {
+        return fail(res, 'Lộ trình được chọn không tồn tại hoặc đã ngừng hoạt động.', 400);
+      }
+    }
+
+    const diemTu = toNullableNumber(diem_dau_vao_tu);
+    const diemDen = toNullableNumber(diem_dau_vao_den);
+
+    if (diemTu !== null && diemDen !== null && diemDen < diemTu) {
+      return fail(res, 'Điểm đầu vào đến phải lớn hơn hoặc bằng điểm đầu vào từ.', 400);
+    }
 
     const result = await pool.query(
       `UPDATE khoa_hoc
@@ -93,20 +125,23 @@ const updateKhoaHoc = async (req, res, next) => {
            so_buoi = COALESCE($4, so_buoi),
            hoc_phi_mac_dinh = COALESCE($5, hoc_phi_mac_dinh),
            diem_dau_vao_tu = COALESCE($6, diem_dau_vao_tu),
-           diem_dau_vao_den = COALESCE($7, diem_dau_vao_den)
-       WHERE id = $8
+           diem_dau_vao_den = COALESCE($7, diem_dau_vao_den),
+           trang_thai = COALESCE($8, trang_thai)
+       WHERE id = $9
        RETURNING *`,
       [
-        lo_trinh_id !== undefined ? Number(lo_trinh_id) : null,
+        loTrinhIdNum,
         ten_khoa_hoc?.trim() || null,
-        thu_tu !== undefined ? Number(thu_tu) : null,
-        so_buoi !== undefined ? Number(so_buoi) : null,
-        hoc_phi_mac_dinh !== undefined ? Number(hoc_phi_mac_dinh) : null,
-        diem_dau_vao_tu !== undefined ? Number(diem_dau_vao_tu) : null,
-        diem_dau_vao_den !== undefined ? Number(diem_dau_vao_den) : null,
+        toNullableNumber(thu_tu),
+        toNullableNumber(so_buoi),
+        toNullableNumber(hoc_phi_mac_dinh),
+        diemTu,
+        diemDen,
+        trang_thai?.trim() || null,
         khoaHocId,
       ]
     );
+
     if (result.rows.length === 0) {
       return fail(res, 'Không tìm thấy khóa học.', 404);
     }
