@@ -11,8 +11,8 @@ const getAllThongBao = async (req, res, next) => {
       values.push(String(doi_tuong_nhan).trim());
       conditions.push(`nk.bang_tac_dong = $${values.length}`);
     }
-    if (lop_hoc_id && String(lop_hoc_id).trim() !== '' && Number.isInteger(Number(lop_hoc_id))) {
-      values.push(Number(lop_hoc_id));
+    if (lop_hoc_id && String(lop_hoc_id).trim() !== '') {
+      values.push(String(lop_hoc_id).trim());
       conditions.push(`nk.ban_ghi_id = $${values.length}`);
     }
 
@@ -51,7 +51,7 @@ const createThongBao = async (req, res, next) => {
     const doiTuong = doi_tuong_nhan && String(doi_tuong_nhan).trim() !== ''
       ? String(doi_tuong_nhan).trim()
       : 'Tất cả';
-    const lopHocId = lop_hoc_id && Number.isInteger(Number(lop_hoc_id)) ? Number(lop_hoc_id) : null;
+    const lopHocId = lop_hoc_id && String(lop_hoc_id).trim() !== '' ? String(lop_hoc_id).trim() : null;
     const noiDungGop = `[${String(tieu_de).trim()}] ${String(noi_dung).trim()}`;
 
     const result = await pool.query(

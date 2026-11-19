@@ -13,56 +13,63 @@ export default {
   routes: [
     {
       name: 'dashboard',
-      displayName: 'menu.dashboard',
+      displayName: 'dashboard',
       meta: {
         icon: 'vuestic-iconset-dashboard',
       },
     },
     {
       name: 'dao-tao',
-      displayName: 'menu.Đào tạo',
+      displayName: 'Đào tạo',
       meta: {
         icon: 'meeting_room',
       },
       children: [
         {
+          name: 'enrolls',
+          displayName: 'enrolls',
+          meta: {
+            icon: 'meeting_room',
+          },
+        },
+        {
           name: 'rooms',
-          displayName: 'menu.rooms',
+          displayName: 'rooms',
           meta: {
             icon: 'meeting_room',
           },
         },
         {
           name: 'courses',
-          displayName: 'menu.courses',
+          displayName: 'courses',
           meta: {
             icon: 'menu_book',
           },
         },
         {
           name: 'roadmaps',
-          displayName: 'menu.map',
+          displayName: 'map',
           meta: {
             icon: 'menu_book',
           },
         },
         {
           name: 'classes',
-          displayName: 'menu.classes',
-          meta: {
-            icon: 'menu_book',
-          },
-        },
-        {
-          name: 'fees',
-          displayName: 'menu.fees',
+          displayName: 'classes',
           meta: {
             icon: 'menu_book',
           },
         },
         {
           name: 'students',
-          displayName: 'menu.students',
+          displayName: 'students',
+          meta: {
+            icon: 'menu_book',
+          },
+        },
+        {
+          name: 'AttendanceAndGradePage',
+          displayName: 'AttendanceAndGrade',
           meta: {
             icon: 'menu_book',
           },
@@ -71,21 +78,21 @@ export default {
     },
     {
       name: 'tao-chinh',
-      displayName: 'menu.Tài chính',
+      displayName: 'Tài chính',
       meta: {
-        icon: 'meeting_room',
+        icon: 'monetization_on',
       },
       children: [
         {
-          name: 'rooms',
-          displayName: 'menu.rooms',
+          name: 'fees',
+          displayName: 'fees',
           meta: {
-            icon: 'meeting_room',
+            icon: 'menu_book',
           },
         },
         {
-          name: 'courses',
-          displayName: 'menu.courses',
+          name: 'payrolls',
+          displayName: 'payrolls',
           meta: {
             icon: 'menu_book',
           },
@@ -94,21 +101,21 @@ export default {
     },
     {
       name: 'nhan-su',
-      displayName: 'menu.Nhân sự',
+      displayName: 'Nhân sự',
       meta: {
-        icon: 'meeting_room',
+        icon: 'manage_accounts',
       },
       children: [
         {
-          name: 'rooms',
-          displayName: 'menu.rooms',
+          name: 'staffAttendance',
+          displayName: 'staffAttendance',
           meta: {
-            icon: 'meeting_room',
+            icon: 'menu_book',
           },
         },
         {
-          name: 'courses',
-          displayName: 'menu.courses',
+          name: 'staffs',
+          displayName: 'staffs',
           meta: {
             icon: 'menu_book',
           },

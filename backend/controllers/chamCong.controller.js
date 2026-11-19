@@ -7,8 +7,8 @@ const getAllChamCong = async (req, res, next) => {
     const values = [];
     const conditions = [];
 
-    if (nhan_vien_id && String(nhan_vien_id).trim() !== '' && Number.isInteger(Number(nhan_vien_id))) {
-      values.push(Number(nhan_vien_id));
+    if (nhan_vien_id && String(nhan_vien_id).trim() !== '') {
+      values.push(String(nhan_vien_id).trim());
       conditions.push(`cc.nhan_vien_id = $${values.length}`);
     }
     if (thang && String(thang).trim() !== '' && Number.isInteger(Number(thang))) {
@@ -25,7 +25,7 @@ const getAllChamCong = async (req, res, next) => {
     const result = await pool.query(
       `SELECT 
          cc.*,
-         nv.ma_nhan_vien,
+         nv.id AS ma_nhan_vien,
          nd.ho_ten AS ten_nhan_vien
        FROM cham_cong cc
        JOIN nhan_vien nv ON cc.nhan_vien_id = nv.id
@@ -44,8 +44,9 @@ const getAllChamCong = async (req, res, next) => {
 const createChamCong = async (req, res, next) => {
   try {
     const { nhan_vien_id, ngay_cham_cong, gio_vao, gio_ra, trang_thai } = req.body;
+    const nvId = nhan_vien_id ? String(nhan_vien_id).trim() : '';
 
-    if (!nhan_vien_id || !Number.isInteger(Number(nhan_vien_id)) || Number(nhan_vien_id) <= 0) {
+    if (!nvId) {
       return fail(res, 'Vui lòng chọn nhân viên hợp lệ.', 400);
     }
 
@@ -55,7 +56,7 @@ const createChamCong = async (req, res, next) => {
 
     const check = await pool.query(
       `SELECT id FROM cham_cong WHERE nhan_vien_id = $1 AND ngay_cham_cong = $2`,
-      [Number(nhan_vien_id), ngay]
+      [nvId, ngay]
     );
     if (check.rows.length > 0) {
       return fail(res, 'Nhân viên này đã được chấm công trong ngày đã chọn.', 409);
@@ -66,7 +67,7 @@ const createChamCong = async (req, res, next) => {
        VALUES ($1, $2, $3, $4, $5)
        RETURNING *`,
       [
-        Number(nhan_vien_id),
+        nvId,
         ngay,
         gio_vao && String(gio_vao).trim() !== '' ? String(gio_vao).trim() : null,
         gio_ra && String(gio_ra).trim() !== '' ? String(gio_ra).trim() : null,
@@ -76,6 +77,9 @@ const createChamCong = async (req, res, next) => {
 
     return ok(res, result.rows[0], 'Chấm công thành công.', 201);
   } catch (error) {
+    if (error.code === '23503') {
+      return fail(res, 'Mã nhân viên không tồn tại.', 400);
+    }
     next(error);
   }
 };

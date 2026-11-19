@@ -12,8 +12,8 @@ const getAllLopHoc = async (req, res, next) => {
       values.push(`%${keyword.trim()}%`);
       conditions.push(`lh.ten_lop ILIKE $${values.length}`);
     }
-    if (khoa_hoc_id && String(khoa_hoc_id).trim() !== '' && Number.isInteger(Number(khoa_hoc_id))) {
-      values.push(Number(khoa_hoc_id));
+    if (khoa_hoc_id && String(khoa_hoc_id).trim() !== '') {
+      values.push(String(khoa_hoc_id).trim());
       conditions.push(`lh.khoa_hoc_id = $${values.length}`);
     }
     if (trang_thai && String(trang_thai).trim() !== '') {
@@ -50,8 +50,8 @@ const getAllLopHoc = async (req, res, next) => {
 
 const getLopHocById = async (req, res, next) => {
   try {
-    const lopHocId = Number(req.params.id);
-    if (!Number.isInteger(lopHocId) || lopHocId <= 0) {
+    const lopHocId = req.params.id?.trim();
+    if (!lopHocId) {
       return fail(res, 'ID lớp học không hợp lệ.', 400);
     }
 
@@ -100,9 +100,13 @@ const createLopHoc = async (req, res, next) => {
       thu_trong_tuan, ca_hoc,
     } = req.body;
 
-    if (!khoa_hoc_id || !ten_lop || !si_so_toi_da || !ngay_bat_dau) {
+    if (!khoa_hoc_id || String(khoa_hoc_id).trim() === '' || !ten_lop || !si_so_toi_da || !ngay_bat_dau) {
       return fail(res, 'Vui lòng nhập đủ khóa học, tên lớp, sĩ số tối đa và ngày bắt đầu.', 400);
     }
+
+    const khoaHocId = String(khoa_hoc_id).trim();
+    const phongHocId = phong_hoc_id && String(phong_hoc_id).trim() !== '' ? String(phong_hoc_id).trim() : null;
+    const giangVienId = giang_vien_id && String(giang_vien_id).trim() !== '' ? String(giang_vien_id).trim() : null;
 
     const minStudents = si_so_toi_thieu ? Number(si_so_toi_thieu) : 1;
     const maxStudents = Number(si_so_toi_da);
@@ -113,7 +117,7 @@ const createLopHoc = async (req, res, next) => {
     // 1. Kiểm tra khóa học tồn tại và đang hoạt động
     const khRes = await client.query(
       "SELECT so_buoi FROM khoa_hoc WHERE id = $1 AND trang_thai = 'Hoạt động'",
-      [Number(khoa_hoc_id)]
+      [khoaHocId]
     );
     if (khRes.rows.length === 0) {
       return fail(res, 'Khóa học không tồn tại hoặc đã ngừng hoạt động.', 400);
@@ -121,10 +125,10 @@ const createLopHoc = async (req, res, next) => {
     const soBuoi = khRes.rows[0].so_buoi;
 
     // 2. Kiểm tra phòng học (nếu có chọn)
-    if (phong_hoc_id) {
+    if (phongHocId) {
       const phRes = await client.query(
         "SELECT id FROM phong_hoc WHERE id = $1 AND trang_thai = 'Hoạt động'",
-        [Number(phong_hoc_id)]
+        [phongHocId]
       );
       if (phRes.rows.length === 0) {
         return fail(res, 'Phòng học không tồn tại hoặc đã ngừng hoạt động.', 400);
@@ -132,10 +136,10 @@ const createLopHoc = async (req, res, next) => {
     }
 
     // 3. Kiểm tra giảng viên (nếu có chọn)
-    if (giang_vien_id) {
+    if (giangVienId) {
       const gvRes = await client.query(
         "SELECT id FROM nhan_vien WHERE id = $1 AND trang_thai = 'Đang làm việc'",
-        [Number(giang_vien_id)]
+        [giangVienId]
       );
       if (gvRes.rows.length === 0) {
         return fail(res, 'Giảng viên không tồn tại hoặc đã nghỉ việc.', 400);
@@ -178,15 +182,18 @@ const createLopHoc = async (req, res, next) => {
     const lopRes = await client.query(
       `INSERT INTO lop_hoc (
         khoa_hoc_id, phong_hoc_id, giang_vien_id, ten_lop,
+        lich_hoc_tuan, ca_hoc_mac_dinh,
         si_so_toi_thieu, si_so_toi_da, ngay_bat_dau, ngay_ket_thuc, duong_dan_lop
       )
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
       RETURNING *`,
       [
-        Number(khoa_hoc_id),
-        phong_hoc_id ? Number(phong_hoc_id) : null,
-        giang_vien_id ? Number(giang_vien_id) : null,
+        khoaHocId,
+        phongHocId,
+        giangVienId,
         ten_lop.trim(),
+        validDays.length > 0 ? validDays.join(',') : null,
+        ca_hoc?.trim() || null,
         minStudents,
         maxStudents,
         ngay_bat_dau,
@@ -221,8 +228,8 @@ const createLopHoc = async (req, res, next) => {
 
 const updateLopHoc = async (req, res, next) => {
   try {
-    const lopHocId = Number(req.params.id);
-    if (!Number.isInteger(lopHocId) || lopHocId <= 0) {
+    const lopHocId = req.params.id?.trim();
+    if (!lopHocId) {
       return fail(res, 'ID lớp học không hợp lệ.', 400);
     }
 
@@ -231,20 +238,27 @@ const updateLopHoc = async (req, res, next) => {
       si_so_toi_thieu, si_so_toi_da, trang_thai, duong_dan_lop,
     } = req.body;
 
-    if (phong_hoc_id) {
+    const phongHocId = phong_hoc_id !== undefined && phong_hoc_id !== null && String(phong_hoc_id).trim() !== ''
+      ? String(phong_hoc_id).trim()
+      : null;
+    const giangVienId = giang_vien_id !== undefined && giang_vien_id !== null && String(giang_vien_id).trim() !== ''
+      ? String(giang_vien_id).trim()
+      : null;
+
+    if (phongHocId) {
       const phRes = await pool.query(
         "SELECT id FROM phong_hoc WHERE id = $1 AND trang_thai = 'Hoạt động'",
-        [Number(phong_hoc_id)]
+        [phongHocId]
       );
       if (phRes.rows.length === 0) {
         return fail(res, 'Phòng học không tồn tại hoặc đã ngừng hoạt động.', 400);
       }
     }
 
-    if (giang_vien_id) {
+    if (giangVienId) {
       const gvRes = await pool.query(
         "SELECT id FROM nhan_vien WHERE id = $1 AND trang_thai = 'Đang làm việc'",
-        [Number(giang_vien_id)]
+        [giangVienId]
       );
       if (gvRes.rows.length === 0) {
         return fail(res, 'Giảng viên không tồn tại hoặc đã nghỉ việc.', 400);
@@ -263,8 +277,8 @@ const updateLopHoc = async (req, res, next) => {
        WHERE id = $8
        RETURNING *`,
       [
-        phong_hoc_id !== undefined && phong_hoc_id !== null ? Number(phong_hoc_id) : null,
-        giang_vien_id !== undefined && giang_vien_id !== null ? Number(giang_vien_id) : null,
+        phongHocId,
+        giangVienId,
         ten_lop?.trim() || null,
         si_so_toi_thieu !== undefined && si_so_toi_thieu !== null ? Number(si_so_toi_thieu) : null,
         si_so_toi_da !== undefined && si_so_toi_da !== null ? Number(si_so_toi_da) : null,

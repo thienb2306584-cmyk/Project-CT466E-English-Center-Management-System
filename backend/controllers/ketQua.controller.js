@@ -3,34 +3,36 @@ const { ok, fail } = require('../utils/response');
 
 const getAllKetQuaHocTap = async (req, res, next) => {
   try {
-    const {keyword, lop_hoc_id, hoc_vien_id} = req.query;
+    const { keyword, lop_hoc_id, hoc_vien_id } = req.query;
     const values = [];
     const conditions = [];
+
     if (keyword && String(keyword).trim() !== '') {
       values.push(`%${String(keyword).trim()}%`);
-      conditions.push(`(nd.ho_ten ILIKE $${values.length} OR hv.ma_hoc_vien ILIKE $${values.length})`);
+      conditions.push(`(nd.ho_ten ILIKE $${values.length} OR hv.id ILIKE $${values.length})`);
     }
-    if (lop_hoc_id && String(lop_hoc_id).trim() !== '' && Number.isInteger(Number(lop_hoc_id))) {
-      values.push(Number(lop_hoc_id));
-      conditions.push(`gd.lop_hoc_id = $${values.length}`);  
+    if (lop_hoc_id && String(lop_hoc_id).trim() !== '') {
+      values.push(String(lop_hoc_id).trim());
+      conditions.push(`gd.lop_hoc_id = $${values.length}`);
     }
-    if (hoc_vien_id && String(hoc_vien_id).trim() !== '' && Number.isInteger(Number(hoc_vien_id))) {
-      values.push(Number(hoc_vien_id));
+    if (hoc_vien_id && String(hoc_vien_id).trim() !== '') {
+      values.push(String(hoc_vien_id).trim());
       conditions.push(`dk.hoc_vien_id = $${values.length}`);
     }
+
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+
     const result = await pool.query(
-      `
-      Select kq.*,lh.ten_lop,hv.ma_hoc_vien,nd.ho_ten AS ten_hoc_vien
-      from ket_qua_hoc_tap kq
-      JOIN ghi_danh gd ON kq.ghi_danh_id = gd.id
-      JOIN lop_hoc lh ON gd.lop_hoc_id = lh.id
-      JOIN dang_ky_lo_trinh dk ON gd.dang_ky_lo_trinh_id = dk.id
-      JOIN hoc_vien hv ON dk.hoc_vien_id = hv.id
-      JOIN nguoi_dung nd ON hv.nguoi_dung_id = nd.id
-      ${whereClause}
-      ORDER BY kq.id DESC
-      `, values
+      `SELECT kq.*, lh.ten_lop, hv.id AS ma_hoc_vien, nd.ho_ten AS ten_hoc_vien
+       FROM ket_qua_hoc_tap kq
+       JOIN ghi_danh gd ON kq.ghi_danh_id = gd.id
+       JOIN lop_hoc lh ON gd.lop_hoc_id = lh.id
+       JOIN dang_ky_lo_trinh dk ON gd.dang_ky_lo_trinh_id = dk.id
+       JOIN hoc_vien hv ON dk.hoc_vien_id = hv.id
+       JOIN nguoi_dung nd ON hv.nguoi_dung_id = nd.id
+       ${whereClause}
+       ORDER BY kq.id DESC`,
+      values
     );
     return ok(res, result.rows, 'Lấy tất cả kết quả học tập thành công');
   } catch (error) {
@@ -50,7 +52,8 @@ const upsertKetQuaHocTap = async (req, res, next) => {
       nhan_xet,
     } = req.body;
 
-    if (!ghi_danh_id) {
+    const gdId = ghi_danh_id ? String(ghi_danh_id).trim() : '';
+    if (!gdId) {
       return fail(res, 'Vui lòng truyền ghi_danh_id của học viên.', 400);
     }
 
@@ -70,7 +73,7 @@ const upsertKetQuaHocTap = async (req, res, next) => {
         ngay_nhap = CURRENT_DATE
       RETURNING *`,
       [
-        Number(ghi_danh_id),
+        gdId,
         diem_nghe !== undefined && diem_nghe !== '' ? Number(diem_nghe) : null,
         diem_noi !== undefined && diem_noi !== '' ? Number(diem_noi) : null,
         diem_doc !== undefined && diem_doc !== '' ? Number(diem_doc) : null,
@@ -84,6 +87,9 @@ const upsertKetQuaHocTap = async (req, res, next) => {
 
     return ok(res, result.rows[0], 'Lưu kết quả học tập thành công.');
   } catch (error) {
+    if (error.code === '23503') {
+      return fail(res, 'Mã ghi danh không tồn tại.', 400);
+    }
     next(error);
   }
 };
@@ -99,7 +105,8 @@ const createDanhGia = async (req, res, next) => {
       y_kien_khac,
     } = req.body;
 
-    if (!ghi_danh_id) {
+    const gdId = ghi_danh_id ? String(ghi_danh_id).trim() : '';
+    if (!gdId) {
       return fail(res, 'Thiếu thông tin ghi_danh_id.', 400);
     }
 
@@ -117,7 +124,7 @@ const createDanhGia = async (req, res, next) => {
       VALUES ($1, $2, $3, $4, $5, $6)
       RETURNING *`,
       [
-        Number(ghi_danh_id),
+        gdId,
         scores[0],
         scores[1],
         scores[2],
@@ -128,6 +135,9 @@ const createDanhGia = async (req, res, next) => {
 
     return ok(res, result.rows[0], 'Gửi đánh giá khóa học thành công.', 201);
   } catch (error) {
+    if (error.code === '23503') {
+      return fail(res, 'Mã ghi danh không tồn tại.', 400);
+    }
     if (error.code === '23505') {
       return fail(res, 'Bạn đã gửi đánh giá cho lớp học này rồi.', 409);
     }

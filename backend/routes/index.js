@@ -22,7 +22,7 @@ router.use('/roadmaps', loTrinhRoutes);
 router.use('/classes', lopHocRoutes);
 
 // 3. Quy trình tuyển sinh, học phí và học tập
-router.use('/admissions', tuyenSinhRoutes);
+router.use('/enrollments', tuyenSinhRoutes);
 router.use('/fees', require('./hocPhi.routes'));
 router.use('/attendance', require('./diemDanh.routes'));
 router.use('/results', require('./ketQua.routes'));

@@ -3,7 +3,19 @@ const { ok, fail } = require('../utils/response');
 
 const getAllLoTrinh = async (req, res, next) => {
   try {
-    const result = await pool.query("SELECT * FROM lo_trinh WHERE trang_thai = 'Hoạt động' ORDER BY id ASC");
+    const { keyword } = req.query;
+    const values = [];
+    const conditions = ["trang_thai = 'Hoạt động'"];
+
+    if (keyword && String(keyword).trim() !== '') {
+      values.push(`%${String(keyword).trim()}%`);
+      conditions.push(`ten_lo_trinh ILIKE $${values.length}`);
+    }
+
+    const result = await pool.query(
+      `SELECT * FROM lo_trinh WHERE ${conditions.join(' AND ')} ORDER BY id ASC`,
+      values
+    );
     return ok(res, result.rows, 'Lấy danh sách lộ trình thành công.');
   } catch (error) {
     next(error);
@@ -12,7 +24,7 @@ const getAllLoTrinh = async (req, res, next) => {
 
 const createLoTrinh = async (req, res, next) => {
   try {
-    const { ten_lo_trinh, mo_ta } = req.body;
+    const {ten_lo_trinh, mo_ta } = req.body;
     if (!ten_lo_trinh || ten_lo_trinh.trim() === '') {
       return fail(res, 'Vui lòng nhập tên lộ trình.', 400);
     }
@@ -26,12 +38,12 @@ const createLoTrinh = async (req, res, next) => {
     next(error);
   }
 };
-
+// update dùng luôn cho delete 
 const updateLoTrinh = async (req, res, next) => {
   try {
-    const loTrinhId = Number(req.params.id);
-    if (!Number.isInteger(loTrinhId) || loTrinhId <= 0) {
-      return fail(res, 'ID lộ trình không hợp lệ.', 400);
+    const loTrinhId = req.params.id?.trim();
+    if (!loTrinhId) {
+      return fail(res, 'Mã lộ trình không hợp lệ.', 400);
     }
 
     const { ten_lo_trinh, mo_ta, trang_thai } = req.body;

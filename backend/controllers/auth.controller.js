@@ -34,9 +34,9 @@ const login = async (req, res, next) => {
         nd.email,
         nd.so_dien_thoai,
         nv.id AS nhan_vien_id,
-        nv.ma_nhan_vien,
+        nv.id AS ma_nhan_vien,
         hv.id AS hoc_vien_id,
-        hv.ma_hoc_vien
+        hv.id AS ma_hoc_vien
       FROM tai_khoan tk
       JOIN vai_tro vt ON tk.vai_tro_id = vt.id
       LEFT JOIN nguoi_dung nd ON nd.tai_khoan_id = tk.id
@@ -63,10 +63,12 @@ const login = async (req, res, next) => {
     }
 
     const payload = {
+      id: user.tai_khoan_id,
       tai_khoan_id: user.tai_khoan_id,
       username: user.username,
       vai_tro_id: user.vai_tro_id,
       vai_tro: user.ten_vai_tro,
+      ten_vai_tro: user.ten_vai_tro,
       nguoi_dung_id: user.nguoi_dung_id || null,
       nhan_vien_id: user.nhan_vien_id || null,
       hoc_vien_id: user.hoc_vien_id || null,
@@ -74,17 +76,21 @@ const login = async (req, res, next) => {
 
     const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '24h' });
 
-    return ok(res, {
-      token,
-      user: {
-        ...payload,
-        ho_ten: user.ho_ten,
-        email: user.email,
-        so_dien_thoai: user.so_dien_thoai,
-        ma_nhan_vien: user.ma_nhan_vien || null,
-        ma_hoc_vien: user.ma_hoc_vien || null,
+    return ok(
+      res,
+      {
+        token,
+        user: {
+          ...payload,
+          ho_ten: user.ho_ten,
+          email: user.email,
+          so_dien_thoai: user.so_dien_thoai,
+          ma_nhan_vien: user.ma_nhan_vien || null,
+          ma_hoc_vien: user.ma_hoc_vien || null,
+        },
       },
-    }, 'Đăng nhập thành công.');
+      'Đăng nhập thành công.'
+    );
   } catch (err) {
     next(err);
   }
@@ -92,8 +98,10 @@ const login = async (req, res, next) => {
 
 const getMe = async (req, res, next) => {
   try {
-    const taiKhoanId = Number(req.user?.tai_khoan_id);
-    if (!Number.isInteger(taiKhoanId) || taiKhoanId <= 0) {
+    const rawId = req.user?.tai_khoan_id || req.user?.id;
+    const taiKhoanId = rawId ? String(rawId).trim() : '';
+
+    if (!taiKhoanId) {
       return fail(res, 'Định danh tài khoản không hợp lệ.', 400);
     }
 
@@ -101,18 +109,20 @@ const getMe = async (req, res, next) => {
       SELECT 
         tk.id AS tai_khoan_id,
         tk.username,
+        vt.id AS vai_tro_id,
         vt.ten_vai_tro AS vai_tro,
+        vt.ten_vai_tro,
         nd.id AS nguoi_dung_id,
         nd.ho_ten,
         nd.ngay_sinh,
         nd.so_dien_thoai,
         nd.email,
         nv.id AS nhan_vien_id,
-        nv.ma_nhan_vien,
+        nv.id AS ma_nhan_vien,
         nv.ngay_vao_lam,
         nv.trang_thai AS trang_thai_nhan_vien,
         hv.id AS hoc_vien_id,
-        hv.ma_hoc_vien,
+        hv.id AS ma_hoc_vien,
         hv.nguoi_giam_ho,
         hv.sdt_giam_ho
       FROM tai_khoan tk

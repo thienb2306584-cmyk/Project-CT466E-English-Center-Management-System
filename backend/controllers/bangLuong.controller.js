@@ -26,7 +26,7 @@ const getAllBangLuong = async (req, res, next) => {
     const result = await pool.query(
       `SELECT 
          l.*,
-         nv.ma_nhan_vien,
+         nv.id AS ma_nhan_vien,
          nd.ho_ten AS ten_nhan_vien
        FROM luong l
        JOIN nhan_vien nv ON l.nhan_vien_id = nv.id
@@ -57,27 +57,48 @@ const tinhLuongThang = async (req, res, next) => {
     const thangNam = `${String(m).padStart(2, '0')}/${y}`;
     await client.query('BEGIN');
 
+    // Lấy đơn giá giờ dạy mặc định từ bảng cấu hình hệ thống
+    const cfgRes = await client.query(
+      `SELECT gia_tri FROM cau_hinh_he_thong WHERE khoa = 'DON_GIA_GIO_DAY_MAC_DINH'`
+    );
+    const donGiaGioDay = cfgRes.rows.length > 0 ? Number(cfgRes.rows[0].gia_tri) : 250000;
+
+    // Lấy danh sách nhân viên đang làm việc kèm số ngày công & số buổi đã dạy trong tháng
     const nvRes = await client.query(
       `SELECT 
          nv.id AS nhan_vien_id,
          COALESCE(nv.luong_co_ban, 0) AS luong_co_ban,
-         COALESCE(nv.don_gia_day, 0) AS don_gia_day,
-         COALESCE(SUM(cc.so_cong), 0) AS tong_so_cong
+         COALESCE(nv.he_so_luong, 1.0) AS he_so_luong,
+         (
+           SELECT COUNT(*)::INT
+           FROM cham_cong cc
+           WHERE cc.nhan_vien_id = nv.id
+             AND cc.trang_thai IN ('Có mặt', 'Đi trễ')
+             AND EXTRACT(MONTH FROM cc.ngay_cham_cong) = $1
+             AND EXTRACT(YEAR FROM cc.ngay_cham_cong) = $2
+         ) AS tong_so_cong,
+         (
+           SELECT COUNT(*)::INT
+           FROM buoi_hoc bh
+           WHERE bh.giang_vien_id = nv.id
+             AND bh.trang_thai = 'Đã hoàn thành'
+             AND EXTRACT(MONTH FROM bh.ngay_hoc) = $1
+             AND EXTRACT(YEAR FROM bh.ngay_hoc) = $2
+         ) AS tong_buoi_day
        FROM nhan_vien nv
-       LEFT JOIN cham_cong cc 
-         ON nv.id = cc.nhan_vien_id
-         AND EXTRACT(MONTH FROM cc.ngay_cham_cong) = $1
-         AND EXTRACT(YEAR FROM cc.ngay_cham_cong) = $2
-       GROUP BY nv.id, nv.luong_co_ban, nv.don_gia_day`,
+       WHERE nv.trang_thai = 'Đang làm việc'`,
       [m, y]
     );
 
     const danhSachLuong = [];
     for (const nv of nvRes.rows) {
       const luongCoBan = Number(nv.luong_co_ban);
-      const donGia = Number(nv.don_gia_day);
+      const heSo = Number(nv.he_so_luong);
       const tongCong = Number(nv.tong_so_cong);
-      const tongTien = luongCoBan + tongCong * donGia;
+      const tongGioDay = Number(nv.tong_buoi_day) * 1.5; // Mỗi buổi 1.5 giờ
+
+      // Công thức: Lương cơ bản * Hệ số + (Số giờ dạy * Đơn giá giờ dạy)
+      const tongTien = Math.round(luongCoBan * heSo + tongGioDay * donGiaGioDay);
 
       await client.query(
         `DELETE FROM luong WHERE nhan_vien_id = $1 AND thang_nam = $2 AND trang_thai_duyet = 'Chờ duyệt'`,
@@ -89,9 +110,9 @@ const tinhLuongThang = async (req, res, next) => {
            nhan_vien_id, loai_giao_dich, thang_nam,
            so_gio_can_cu, so_cong_can_cu, don_gia, so_tien, trang_thai_duyet
          )
-         VALUES ($1, 'Lương tháng', $2, 0, $3, $4, $5, 'Chờ duyệt')
+         VALUES ($1, 'Lương tháng', $2, $3, $4, $5, $6, 'Chờ duyệt')
          RETURNING *`,
-        [nv.nhan_vien_id, thangNam, tongCong, donGia, tongTien]
+        [nv.nhan_vien_id, thangNam, tongGioDay, tongCong, donGiaGioDay, tongTien]
       );
       danhSachLuong.push(insertRes.rows[0]);
     }
@@ -116,7 +137,10 @@ const xacNhanChiTraLuong = async (req, res, next) => {
     let nguoiDuyetNvId = null;
     if (req.user?.id) {
       const nvDuyet = await pool.query(
-        `SELECT id FROM nhan_vien WHERE nguoi_dung_id = $1`,
+        `SELECT nv.id 
+         FROM nhan_vien nv
+         JOIN nguoi_dung nd ON nv.nguoi_dung_id = nd.id
+         WHERE nd.tai_khoan_id = $1 OR nd.id = $1`,
         [req.user.id]
       );
       if (nvDuyet.rows.length > 0) {

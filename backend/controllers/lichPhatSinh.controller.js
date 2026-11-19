@@ -26,7 +26,7 @@ const getAllDonXinNghi = async (req, res, next) => {
     }
     if (keyword && String(keyword).trim() !== '') {
       values.push(`%${String(keyword).trim()}%`);
-      conditions.push(`(nd.ho_ten ILIKE $${values.length} OR hv.ma_hoc_vien ILIKE $${values.length})`);
+      conditions.push(`(nd.ho_ten ILIKE $${values.length} OR hv.id ILIKE $${values.length})`);
     }
 
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
@@ -34,7 +34,7 @@ const getAllDonXinNghi = async (req, res, next) => {
     const result = await pool.query(
       `SELECT 
          dxn.*,
-         hv.ma_hoc_vien,
+         hv.id AS ma_hoc_vien,
          nd.ho_ten AS ten_hoc_vien,
          kh.ten_khoa_hoc
        FROM don_xin_nghi_hoc dxn
@@ -56,20 +56,15 @@ const getAllDonXinNghi = async (req, res, next) => {
 const createDonXinNghi = async (req, res, next) => {
   try {
     const { dang_ky_lo_trinh_id, ly_do, so_buoi_chua_hoc, so_tien_hoan } = req.body;
+    const dkId = dang_ky_lo_trinh_id ? String(dang_ky_lo_trinh_id).trim() : '';
 
-    if (
-      !dang_ky_lo_trinh_id ||
-      !Number.isInteger(Number(dang_ky_lo_trinh_id)) ||
-      Number(dang_ky_lo_trinh_id) <= 0 ||
-      !ly_do ||
-      String(ly_do).trim() === ''
-    ) {
+    if (!dkId || !ly_do || String(ly_do).trim() === '') {
       return fail(res, 'Vui lòng cung cấp mã đăng ký lộ trình và lý do xin nghỉ học.', 400);
     }
 
     const check = await pool.query(
       `SELECT id FROM don_xin_nghi_hoc WHERE dang_ky_lo_trinh_id = $1 AND trang_thai_duyet = 'Chờ duyệt'`,
-      [Number(dang_ky_lo_trinh_id)]
+      [dkId]
     );
     if (check.rows.length > 0) {
       return fail(res, 'Đăng ký lộ trình này đã có đơn xin nghỉ đang chờ duyệt.', 409);
@@ -82,7 +77,7 @@ const createDonXinNghi = async (req, res, next) => {
        VALUES ($1, $2, 'Chờ duyệt', $3, $4)
        RETURNING *`,
       [
-        Number(dang_ky_lo_trinh_id),
+        dkId,
         String(ly_do).trim(),
         so_buoi_chua_hoc !== undefined ? Number(so_buoi_chua_hoc) : 0,
         so_tien_hoan !== undefined ? Number(so_tien_hoan) : 0,
@@ -91,6 +86,9 @@ const createDonXinNghi = async (req, res, next) => {
 
     return ok(res, result.rows[0], 'Gửi đơn xin nghỉ học thành công.', 201);
   } catch (error) {
+    if (error.code === '23503') {
+      return fail(res, 'Mã đăng ký lộ trình không tồn tại.', 400);
+    }
     next(error);
   }
 };
@@ -161,6 +159,7 @@ const phanCongDayThay = async (req, res, next) => {
   const client = await pool.connect();
   try {
     const { buoi_hoc_id, giang_vien_id, tao_buoi_bu, ngay_hoc_moi, ca_hoc_moi, ly_do_nghi } = req.body;
+    const gvId = giang_vien_id && String(giang_vien_id).trim() !== '' ? String(giang_vien_id).trim() : null;
 
     if (!buoi_hoc_id || !Number.isInteger(Number(buoi_hoc_id))) {
       return fail(res, 'Vui lòng chọn buổi học hợp lệ.', 400);
@@ -192,7 +191,7 @@ const phanCongDayThay = async (req, res, next) => {
          RETURNING *`,
         [
           bhGoc.lop_hoc_id,
-          giang_vien_id ? Number(giang_vien_id) : bhGoc.giang_vien_id,
+          gvId || bhGoc.giang_vien_id,
           bhGoc.id,
           ngay_hoc_moi,
           String(ca_hoc_moi).trim(),
@@ -203,7 +202,7 @@ const phanCongDayThay = async (req, res, next) => {
       return ok(res, buoiBuRes.rows[0], 'Đã báo nghỉ buổi gốc và tạo buổi học bù thành công.', 201);
     }
 
-    if (!giang_vien_id || !Number.isInteger(Number(giang_vien_id))) {
+    if (!gvId) {
       await client.query('ROLLBACK');
       return fail(res, 'Vui lòng chọn giảng viên dạy thay.', 400);
     }
@@ -214,13 +213,16 @@ const phanCongDayThay = async (req, res, next) => {
            ly_do_nghi = COALESCE($2, ly_do_nghi)
        WHERE id = $3
        RETURNING *`,
-      [Number(giang_vien_id), ly_do_nghi?.trim() || null, bhGoc.id]
+      [gvId, ly_do_nghi?.trim() || null, bhGoc.id]
     );
 
     await client.query('COMMIT');
     return ok(res, updateRes.rows[0], 'Phân công giảng viên dạy thay thành công.');
   } catch (error) {
     await client.query('ROLLBACK');
+    if (error.code === '23503') {
+      return fail(res, 'Mã giảng viên không tồn tại.', 400);
+    }
     next(error);
   } finally {
     client.release();
