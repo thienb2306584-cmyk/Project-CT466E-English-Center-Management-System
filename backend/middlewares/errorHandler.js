@@ -1,24 +1,28 @@
-const {fail} = require('../utils/response');
+const { fail } = require('../utils/response');
 
-const errorHandler = (err, req, res, next) => {
-    console.log('Lỗi hệ thống: ', err);
+function errorHandler(err, req, res, _next) {
+  if (err && err.status) {
+    return fail(res, err.message, err.status, err.data);
+  }
 
-    if(err.code){
-        switch (err.code) {
-        case '23505':
-            return fail(res, 'Dữ liệu đã tồn tại trong hệ thống', 409);
-        case '23503':
-            return fail(res, 'Dữ liệu tham chiếu không tồn tại hoặc đang được ràng buộc ở mục khác.', 400);
-        case '23514':
-            return fail(res, 'Dữ liệu nhập vào không thỏa mãn ràng buộc của hệ thống.', 400);
-        case '22P02':
-            return fail(res, 'Định dạng kiểu dữ liệu tham số không hợp lệ.', 400);
-        }
+  // Xử lý lỗi ràng buộc PostgreSQL
+  if (err && err.code) {
+    switch (err.code) {
+      case '23505':
+        return fail(res, 'Dữ liệu bị trùng lặp với bản ghi đã tồn tại trong hệ thống', 409);
+      case '23503':
+        return fail(res, 'Dữ liệu đang được liên kết hoặc tham chiếu không hợp lệ', 400);
+      case '23514':
+        return fail(res, 'Dữ liệu vi phạm điều kiện kiểm tra hợp lệ', 400);
+      case '22P02':
+        return fail(res, 'Định dạng dữ liệu đầu vào không hợp lệ', 400);
+      default:
+        break;
     }
+  }
 
-    const status = err.statusCode || 500;
-    const msg = err.message || 'Lỗi hệ thống nội bộ';
-    return fail(res, msg, status);
+  console.error('Lỗi hệ thống:', err);
+  return fail(res, err?.message || 'Lỗi máy chủ nội bộ', 500);
 }
 
 module.exports = errorHandler;

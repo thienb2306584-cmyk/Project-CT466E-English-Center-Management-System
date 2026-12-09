@@ -1,11 +1,12 @@
-const express = require('express');
-const router = express.Router();
+const router = require('express').Router();
 const authController = require('../controllers/auth.controller');
-const {verifyToken} = require('../middlewares/auth');
+const { authenticate } = require('../middlewares/auth');
 
-
-// router.PHƯƠNG_THỨC(đường_dẫn_con, [trạm_kiểm_soát_1, trạm_kiểm_soát_2...], hàm_xử_lý_chính);
-router.post('/login',authController.login);
-router.get('/me',verifyToken,authController.getMe);
+router.post('/login', authController.login);
+router.post('/logout', authenticate, authController.logout);
+router.get('/profile', authenticate, authController.getProfile);
+router.put('/profile', authenticate, authController.updateProfile);
+router.put('/change-password', authenticate, authController.changePassword);
+router.get('/dashboard', authenticate, authController.getDashboard);
 
 module.exports = router;
