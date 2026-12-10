@@ -70,7 +70,6 @@ onBeforeUnmount(() => {
 
 onBeforeRouteUpdate(() => {
   if (breakpoints.mdDown) {
-    // Collapse sidebar after route change for Mobile
     isSidebarMinimized.value = true
   }
 })
@@ -83,7 +82,6 @@ const onCloseSidebarButtonClick = () => {
 </script>
 
 <style lang="scss" scoped>
-// Prevent icon jump on animation
 .va-sidebar {
   width: unset !important;
   min-width: unset !important;

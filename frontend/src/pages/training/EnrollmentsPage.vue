@@ -4,7 +4,7 @@
       <div>
         <h1 class="text-2xl font-bold">Đăng ký lộ trình, Xếp lớp & Kết quả cuối lộ trình</h1>
         <p class="text-sm text-[var(--va-secondary)]">
-          Lập đăng ký lộ trình (UC20), xếp lớp & cấp tài khoản học viên (UC21) và ghi nhận điểm tổng thể (UC22)
+          Lập đăng ký lộ trình, xếp lớp & cấp tài khoản học viên và ghi nhận điểm tổng thể
         </p>
       </div>
       <VaButton color="primary" icon="add" @click="openEnrollModal">Đăng ký lộ trình mới</VaButton>
@@ -51,13 +51,21 @@
           </template>
           <template #cell(TenLoTrinh)="{ rowData }">
             <div>{{ rowData.TenLoTrinh }}</div>
-            <div class="text-xs text-[var(--va-secondary)]">Bắt đầu: {{ rowData.TenKhoaBatDau }} (Cấp {{ rowData.ThuTuKhoaBatDau }})</div>
+            <div class="text-xs text-[var(--va-secondary)]">
+              Bắt đầu: {{ rowData.TenKhoaBatDau }} (Cấp {{ rowData.ThuTuKhoaBatDau }})
+            </div>
           </template>
           <template #cell(TongHocPhi)="{ rowData }">{{ formatCurrency(rowData.TongHocPhi) }}</template>
           <template #cell(TrangThaiHocPhi)="{ rowData }">
             <VaBadge
               :text="feeLabel(rowData.TrangThaiHocPhi)"
-              :color="rowData.TrangThaiHocPhi === 'DA_DONG_DU' ? 'success' : rowData.TrangThaiHocPhi === 'CHUA_DONG' ? 'warning' : 'danger'"
+              :color="
+                rowData.TrangThaiHocPhi === 'DA_DONG_DU'
+                  ? 'success'
+                  : rowData.TrangThaiHocPhi === 'CHUA_DONG'
+                    ? 'warning'
+                    : 'danger'
+              "
             />
           </template>
           <template #cell(TrangThaiHocTap)="{ rowData }">
@@ -92,8 +100,7 @@
       </VaCardContent>
     </VaCard>
 
-    <!-- Modal Đăng ký lộ trình (UC20) -->
-    <VaModal v-model="showEnrollModal" title="Đăng ký lộ trình học tập (UC20)" hide-default-actions size="large">
+    <VaModal v-model="showEnrollModal" title="Đăng ký lộ trình học tập" hide-default-actions size="large">
       <form class="space-y-4" @submit.prevent="submitEnrollment">
         <div class="grid sm:grid-cols-2 gap-3">
           <VaSelect
@@ -121,7 +128,8 @@
                 <strong>{{ previewData.DiemXetDauVao !== null ? previewData.DiemXetDauVao : 'Chưa kiểm tra' }}</strong>
               </div>
               <div>
-                Khóa hệ thống gợi ý: <VaBadge :text="`${previewData.KhoaGoiY.TenKhoaHoc} (Cấp ${previewData.ThuTuGoiY})`" color="info" />
+                Khóa hệ thống gợi ý:
+                <VaBadge :text="`${previewData.KhoaGoiY.TenKhoaHoc} (Cấp ${previewData.ThuTuGoiY})`" color="info" />
               </div>
             </div>
 
@@ -143,14 +151,14 @@
 
             <div class="text-sm space-y-1">
               <div v-for="c in previewData.DanhSachKhoa" :key="c.MaKhoaHoc" class="flex justify-between">
-                <span :class="{ 'line-through opacity-50': c.DuocMien }">
-                  Cấp {{ c.ThuTu }}: {{ c.TenKhoaHoc }}
-                </span>
+                <span :class="{ 'line-through opacity-50': c.DuocMien }"> Cấp {{ c.ThuTu }}: {{ c.TenKhoaHoc }} </span>
                 <span class="font-semibold">
                   {{ c.DuocMien ? 'Miễn học' : formatCurrency(c.HocPhi) }}
                 </span>
               </div>
-              <div class="pt-2 border-t border-[var(--va-background-border)] flex justify-between text-base font-bold text-primary">
+              <div
+                class="pt-2 border-t border-[var(--va-background-border)] flex justify-between text-base font-bold text-primary"
+              >
                 <span>Tổng học phí phải đóng một lần:</span>
                 <span>{{ formatCurrency(previewData.TongHocPhi) }}</span>
               </div>
@@ -165,20 +173,22 @@
       </form>
     </VaModal>
 
-    <!-- Modal Xếp lớp & Ghi danh (UC21) -->
-    <VaModal v-model="showPlaceModal" title="Xếp lớp & Ghi danh (UC21)" hide-default-actions size="medium">
+    <VaModal v-model="showPlaceModal" title="Xếp lớp & Ghi danh" hide-default-actions size="medium">
       <VaInnerLoading :loading="loadingPlaceInfo">
         <div v-if="placeInfo" class="space-y-4">
           <div class="text-sm bg-[var(--va-background-element)] p-3 rounded">
-            <div>Học viên: <strong>{{ placeInfo.TenHocVien }}</strong> ({{ placeInfo.MaHocVien }})</div>
+            <div>
+              Học viên: <strong>{{ placeInfo.TenHocVien }}</strong> ({{ placeInfo.MaHocVien }})
+            </div>
             <div v-if="placeInfo.DangHocLop" class="text-warning mt-1">
-              Học viên đang theo học lớp <strong>{{ placeInfo.DangHocLop.TenLop }}</strong>.
+              Học viên đang theo học lớp <strong>{{ placeInfo.DangHocLop.TenLop }}</strong
+              >.
             </div>
             <div v-else-if="placeInfo.KhoaHocCanXep" class="mt-1">
               Khóa học cần xếp tiếp theo: <strong class="text-primary">{{ placeInfo.KhoaHocCanXep.TenKhoaHoc }}</strong>
             </div>
             <div v-else-if="placeInfo.DaHoanThanhTatCaKhoa" class="text-success mt-1">
-              Học viên đã hoàn thành tất cả các khóa trong lộ trình! Có thể nhập điểm tổng thể cuối lộ trình (UC22).
+              Học viên đã hoàn thành tất cả các khóa trong lộ trình! Có thể nhập điểm tổng thể cuối lộ trình
             </div>
           </div>
 
@@ -211,13 +221,21 @@
       </VaInnerLoading>
     </VaModal>
 
-    <!-- Modal Thông báo tài khoản mới được cấp (UC21) -->
-    <VaModal v-model="showAccountCreatedModal" title="Đã cấp tài khoản học viên tự động" hide-default-actions size="small">
+    <VaModal
+      v-model="showAccountCreatedModal"
+      title="Đã cấp tài khoản học viên tự động"
+      hide-default-actions
+      size="small"
+    >
       <div v-if="createdAccountInfo" class="space-y-3">
         <VaAlert color="success">Ghi danh thành công và hệ thống đã cấp tài khoản cho học viên!</VaAlert>
         <div class="bg-[var(--va-background-element)] p-3 rounded text-sm space-y-1">
-          <div>Tên đăng nhập: <strong class="text-primary">{{ createdAccountInfo.TenDangNhap }}</strong></div>
-          <div>Mật khẩu mặc định: <strong class="text-primary">{{ createdAccountInfo.MatKhauMacDinh }}</strong></div>
+          <div>
+            Tên đăng nhập: <strong class="text-primary">{{ createdAccountInfo.TenDangNhap }}</strong>
+          </div>
+          <div>
+            Mật khẩu mặc định: <strong class="text-primary">{{ createdAccountInfo.MatKhauMacDinh }}</strong>
+          </div>
         </div>
         <div class="flex justify-end">
           <VaButton color="primary" @click="showAccountCreatedModal = false">Đã ghi nhận</VaButton>
@@ -225,8 +243,7 @@
       </div>
     </VaModal>
 
-    <!-- Modal Ghi nhận kết quả cuối lộ trình (UC22) -->
-    <VaModal v-model="showFinalModal" title="Ghi nhận kết quả kiểm tra cuối lộ trình (UC22)" hide-default-actions size="small">
+    <VaModal v-model="showFinalModal" title="Ghi nhận kết quả kiểm tra cuối lộ trình" hide-default-actions size="small">
       <form class="space-y-3" @submit.prevent="submitFinalScore">
         <p class="text-sm">
           Học viên: <strong>{{ finalTarget?.TenHocVien }}</strong> ({{ finalTarget?.TenLoTrinh }})
@@ -310,8 +327,7 @@ const placeClassOptions = computed(() =>
   })),
 )
 
-const feeLabel = (s: string) =>
-  s === 'DA_DONG_DU' ? 'Đã đóng đủ' : s === 'CHUA_DONG' ? 'Chưa đóng' : 'Đã hoàn phí'
+const feeLabel = (s: string) => (s === 'DA_DONG_DU' ? 'Đã đóng đủ' : s === 'CHUA_DONG' ? 'Chưa đóng' : 'Đã hoàn phí')
 const studyLabel = (s: string) => {
   if (s === 'CHO_THANH_TOAN') return 'Chờ thanh toán'
   if (s === 'DANG_HOC') return 'Đang học'

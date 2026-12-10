@@ -3,12 +3,11 @@
     <div>
       <h1 class="text-2xl font-bold">Lớp phụ trách, Điểm danh & Đánh giá cuối khóa</h1>
       <p class="text-sm text-[var(--va-secondary)]">
-        Xem lịch dạy (UC28), điểm danh từng buổi học (UC29) và chấm điểm 2 hoặc 4 kỹ năng cuối khóa (UC30)
+        Xem lịch dạy, điểm danh từng buổi học và chấm điểm 2 hoặc 4 kỹ năng cuối khóa
       </p>
     </div>
 
     <div class="grid lg:grid-cols-3 gap-5">
-      <!-- Danh sách lớp phụ trách -->
       <VaCard class="lg:col-span-1">
         <VaCardTitle>Lớp đang phụ trách</VaCardTitle>
         <VaCardContent class="space-y-2">
@@ -29,7 +28,10 @@
             >
               <div class="flex justify-between items-start gap-2">
                 <div class="font-bold text-sm">{{ cls.TenLop }}</div>
-                <VaBadge :text="cls.LaGiangVienChinh ? 'GV Chính' : 'Dạy thay'" :color="cls.LaGiangVienChinh ? 'primary' : 'info'" />
+                <VaBadge
+                  :text="cls.LaGiangVienChinh ? 'GV Chính' : 'Dạy thay'"
+                  :color="cls.LaGiangVienChinh ? 'primary' : 'info'"
+                />
               </div>
               <div class="text-xs text-[var(--va-secondary)] mt-1">{{ cls.TenKhoaHoc }} • {{ cls.TenPhong }}</div>
               <div class="text-xs text-[var(--va-secondary)] mt-0.5">{{ cls.LichHocTuan }}</div>
@@ -39,7 +41,6 @@
         </VaCardContent>
       </VaCard>
 
-      <!-- Chi tiết lớp: Lịch học & Điểm danh / Học viên / Đánh giá cuối khóa -->
       <VaCard class="lg:col-span-2">
         <VaCardContent>
           <VaInnerLoading :loading="loadingDetail">
@@ -47,24 +48,26 @@
               Chọn một lớp bên trái để xem lịch dạy, điểm danh và chấm điểm cuối khóa.
             </div>
             <div v-else class="space-y-4">
-              <div class="flex flex-wrap justify-between items-center gap-2 pb-3 border-b border-[var(--va-background-border)]">
+              <div
+                class="flex flex-wrap justify-between items-center gap-2 pb-3 border-b border-[var(--va-background-border)]"
+              >
                 <div>
                   <h2 class="text-xl font-bold">{{ classDetail.LopHoc.TenLop }}</h2>
                   <div class="text-xs text-[var(--va-secondary)]">
-                    {{ classDetail.LopHoc.TenKhoaHoc }} • {{ classDetail.LopHoc.TenPhong }} • {{ classDetail.LopHoc.LichHocTuan }}
+                    {{ classDetail.LopHoc.TenKhoaHoc }} • {{ classDetail.LopHoc.TenPhong }} •
+                    {{ classDetail.LopHoc.LichHocTuan }}
                   </div>
                 </div>
               </div>
 
               <VaTabs v-model="activeTab">
                 <template #tabs>
-                  <VaTab name="schedules">Lịch dạy & Điểm danh (UC29)</VaTab>
+                  <VaTab name="schedules">Lịch dạy & Điểm danh</VaTab>
                   <VaTab name="students">Học viên ({{ classDetail.HocVien.length }})</VaTab>
-                  <VaTab v-if="classDetail.LopHoc.LaGiangVienChinh" name="grades">Đánh giá cuối khóa (UC30)</VaTab>
+                  <VaTab v-if="classDetail.LopHoc.LaGiangVienChinh" name="grades">Đánh giá cuối khóa</VaTab>
                 </template>
               </VaTabs>
 
-              <!-- TAB 1: LỊCH DẠY & ĐIỂM DANH -->
               <div v-if="activeTab === 'schedules'">
                 <VaDataTable :items="classDetail.LichHoc" :columns="schedColumns">
                   <template #cell(BuoiThu)="{ rowData }">Buổi {{ rowData.BuoiThu }}</template>
@@ -73,7 +76,13 @@
                   <template #cell(LoaiBuoi)="{ rowData }">
                     <VaBadge
                       :text="rowData.LoaiBuoi === 'BAO_NGHI' ? 'Báo nghỉ (Khóa)' : rowData.LoaiBuoi"
-                      :color="rowData.LoaiBuoi === 'BAO_NGHI' ? 'danger' : rowData.LoaiBuoi === 'BINH_THUONG' ? 'success' : 'info'"
+                      :color="
+                        rowData.LoaiBuoi === 'BAO_NGHI'
+                          ? 'danger'
+                          : rowData.LoaiBuoi === 'BINH_THUONG'
+                            ? 'success'
+                            : 'info'
+                      "
                     />
                   </template>
                   <template #cell(actions)="{ rowData }">
@@ -93,16 +102,22 @@
                 </VaDataTable>
               </div>
 
-              <!-- TAB 2: HỌC VIÊN -->
               <div v-else-if="activeTab === 'students'">
-                <VaDataTable :items="classDetail.HocVien" :columns="studentColumns" no-data-html="Lớp chưa có học viên" />
+                <VaDataTable
+                  :items="classDetail.HocVien"
+                  :columns="studentColumns"
+                  no-data-html="Lớp chưa có học viên"
+                />
               </div>
 
-              <!-- TAB 3: ĐÁNH GIÁ CUỐI KHÓA (UC30 - 2/4 KỸ NĂNG) -->
               <div v-else class="space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-3 bg-[var(--va-background-element)] p-3 rounded-lg">
+                <div
+                  class="flex flex-wrap items-center justify-between gap-3 bg-[var(--va-background-element)] p-3 rounded-lg"
+                >
                   <div>
-                    <div class="text-xs font-semibold uppercase text-[var(--va-primary)] mb-1">Chế độ nhập điểm cuối khóa</div>
+                    <div class="text-xs font-semibold uppercase text-[var(--va-primary)] mb-1">
+                      Chế độ nhập điểm cuối khóa
+                    </div>
                     <div class="flex flex-wrap gap-4">
                       <VaRadio v-model="gradeSkillMode" option="4_KY_NANG" label="4 kỹ năng (Nghe, Nói, Đọc, Viết)" />
                       <VaRadio v-model="gradeSkillMode" option="2_KY_NANG" label="2 kỹ năng (Nghe, Đọc)" />
@@ -117,7 +132,11 @@
                   Chưa có học viên nào để chấm điểm.
                 </div>
 
-                <div v-for="g in gradeList" :key="g.MaGhiDanh" class="p-3 rounded-lg border border-[var(--va-background-border)] space-y-3">
+                <div
+                  v-for="g in gradeList"
+                  :key="g.MaGhiDanh"
+                  class="p-3 rounded-lg border border-[var(--va-background-border)] space-y-3"
+                >
                   <div class="flex flex-wrap justify-between items-center gap-2">
                     <div>
                       <span class="font-bold">{{ g.HoTen }}</span>
@@ -166,15 +185,20 @@
       </VaCard>
     </div>
 
-    <!-- Modal Điểm danh buổi học (UC29) -->
     <VaModal v-model="showAttendanceModal" title="Điểm danh buổi học" hide-default-actions size="large">
       <VaInnerLoading :loading="loadingAtt">
         <div v-if="attendanceData" class="space-y-4">
           <div class="text-sm bg-[var(--va-background-element)] p-3 rounded">
-            Lớp: <strong>{{ attendanceData.BuoiHoc.TenLop }}</strong> — Buổi {{ attendanceData.BuoiHoc.BuoiThu }} ({{ formatDate(attendanceData.BuoiHoc.NgayHoc) }})
+            Lớp: <strong>{{ attendanceData.BuoiHoc.TenLop }}</strong> — Buổi {{ attendanceData.BuoiHoc.BuoiThu }} ({{
+              formatDate(attendanceData.BuoiHoc.NgayHoc)
+            }})
           </div>
 
-          <div v-for="item in attendanceData.DanhSach" :key="item.MaGhiDanh" class="grid sm:grid-cols-12 gap-2 items-center border-b border-[var(--va-background-border)] pb-2">
+          <div
+            v-for="item in attendanceData.DanhSach"
+            :key="item.MaGhiDanh"
+            class="grid sm:grid-cols-12 gap-2 items-center border-b border-[var(--va-background-border)] pb-2"
+          >
             <div class="sm:col-span-4">
               <div class="font-semibold text-sm">{{ item.HoTen }}</div>
               <div class="text-xs text-[var(--va-secondary)]">{{ item.MaHocVien }}</div>
@@ -238,13 +262,11 @@ const studentColumns = [
   { key: 'TrangThai', label: 'Trạng thái' },
 ]
 
-// Attendance
 const showAttendanceModal = ref(false)
 const loadingAtt = ref(false)
 const savingAtt = ref(false)
 const attendanceData = ref<any>(null)
 
-// Grades
 const gradeList = ref<any[]>([])
 const gradeSkillMode = ref<'4_KY_NANG' | '2_KY_NANG'>('4_KY_NANG')
 const savingGrades = ref(false)
@@ -322,10 +344,9 @@ const saveAttendance = async () => {
   if (!attendanceData.value) return
   savingAtt.value = true
   try {
-    const res = await api.post(
-      `/instructor/schedules/${attendanceData.value.BuoiHoc.MaLichHoc}/attendance`,
-      { DanhSach: attendanceData.value.DanhSach },
-    )
+    const res = await api.post(`/instructor/schedules/${attendanceData.value.BuoiHoc.MaLichHoc}/attendance`, {
+      DanhSach: attendanceData.value.DanhSach,
+    })
     notify({ message: res.message, color: 'success' })
     showAttendanceModal.value = false
   } catch (err) {

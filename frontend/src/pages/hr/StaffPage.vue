@@ -61,8 +61,11 @@
       </VaCardContent>
     </VaCard>
 
-    <!-- Modal Thêm / Sửa nhân sự -->
-    <VaModal v-model="showFormModal" :title="isEdit ? 'Cập nhật hồ sơ nhân sự' : 'Thêm hồ sơ nhân sự'" hide-default-actions>
+    <VaModal
+      v-model="showFormModal"
+      :title="isEdit ? 'Cập nhật hồ sơ nhân sự' : 'Thêm hồ sơ nhân sự'"
+      hide-default-actions
+    >
       <form class="space-y-3" @submit.prevent="submitForm">
         <VaInput v-model="form.HoTen" label="Họ và tên *" required />
         <div class="grid sm:grid-cols-2 gap-3">
@@ -102,7 +105,6 @@
       </form>
     </VaModal>
 
-    <!-- Modal Xóa mềm có lý do -->
     <VaModal v-model="showDeleteModal" title="Xác nhận xóa mềm hồ sơ nhân sự" hide-default-actions size="small">
       <div class="space-y-3">
         <p class="text-sm">

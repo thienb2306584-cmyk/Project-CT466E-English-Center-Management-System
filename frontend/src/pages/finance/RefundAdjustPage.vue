@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-5">
     <div>
-      <h1 class="text-2xl font-bold">Hoàn học phí & Lập bút toán điều chỉnh (UC26)</h1>
+      <h1 class="text-2xl font-bold">Hoàn học phí & Lập bút toán điều chỉnh</h1>
       <p class="text-sm text-[var(--va-secondary)]">
         Tính toán hoàn tiền các buổi chưa học cho đơn thôi học đã duyệt và lập bút toán điều chỉnh bất biến
       </p>
@@ -14,7 +14,6 @@
       </template>
     </VaTabs>
 
-    <!-- TAB HOÀN HỌC PHÍ -->
     <VaCard v-if="activeTab === 'refund'">
       <VaCardContent>
         <VaDataTable
@@ -38,7 +37,6 @@
       </VaCardContent>
     </VaCard>
 
-    <!-- TAB SỔ CÁI & BÚT TOÁN ĐIỀU CHỈNH -->
     <VaCard v-else>
       <VaCardContent class="space-y-4">
         <div class="grid sm:grid-cols-3 gap-3">
@@ -84,15 +82,22 @@
       </VaCardContent>
     </VaCard>
 
-    <!-- Modal Hoàn học phí -->
     <VaModal v-model="showRefundModal" title="Chi tiết tính toán & Hoàn trả học phí" hide-default-actions size="large">
       <VaInnerLoading :loading="loadingPreview">
         <div v-if="refundPreview" class="space-y-4">
           <div class="grid sm:grid-cols-2 gap-2 text-sm bg-[var(--va-background-element)] p-3 rounded">
-            <div>Học viên: <strong>{{ refundPreview.TenHocVien }}</strong></div>
-            <div>Lộ trình: <strong>{{ refundPreview.TenLoTrinh }}</strong></div>
-            <div>Ngày duyệt thôi học: <strong>{{ formatDate(refundPreview.NgayDuyet) }}</strong></div>
-            <div>Tỷ lệ hoàn phí cấu hình: <strong>{{ refundPreview.TyLeHoanPhi }}%</strong></div>
+            <div>
+              Học viên: <strong>{{ refundPreview.TenHocVien }}</strong>
+            </div>
+            <div>
+              Lộ trình: <strong>{{ refundPreview.TenLoTrinh }}</strong>
+            </div>
+            <div>
+              Ngày duyệt thôi học: <strong>{{ formatDate(refundPreview.NgayDuyet) }}</strong>
+            </div>
+            <div>
+              Tỷ lệ hoàn phí cấu hình: <strong>{{ refundPreview.TyLeHoanPhi }}%</strong>
+            </div>
           </div>
 
           <VaDataTable :items="refundPreview.ChiTietKhoa" :columns="previewCols">
@@ -102,7 +107,9 @@
             </template>
           </VaDataTable>
 
-          <div class="flex justify-between items-center p-3 rounded bg-amber-50 dark:bg-amber-950/30 border border-amber-200">
+          <div
+            class="flex justify-between items-center p-3 rounded bg-amber-50 dark:bg-amber-950/30 border border-amber-200"
+          >
             <span class="font-semibold">Tổng số tiền đề xuất hoàn trả:</span>
             <span class="text-xl font-bold text-danger">{{ formatCurrency(refundPreview.SoTienHoan) }}</span>
           </div>
@@ -133,11 +140,16 @@
       </VaInnerLoading>
     </VaModal>
 
-    <!-- Modal Bút toán điều chỉnh -->
-    <VaModal v-model="showAdjustModal" title="Lập bút toán điều chỉnh (Sổ cái bất biến)" hide-default-actions size="small">
+    <VaModal
+      v-model="showAdjustModal"
+      title="Lập bút toán điều chỉnh (Sổ cái bất biến)"
+      hide-default-actions
+      size="small"
+    >
       <form class="space-y-3" @submit.prevent="submitAdjustment">
         <div class="text-xs bg-[var(--va-background-element)] p-2.5 rounded">
-          Tham chiếu giao dịch gốc: <strong>{{ adjustTarget?.MaGiaoDich }}</strong> ({{ adjustTarget?.SoBienLai }} — {{ formatCurrency(adjustTarget?.SoTien) }})
+          Tham chiếu giao dịch gốc: <strong>{{ adjustTarget?.MaGiaoDich }}</strong> ({{ adjustTarget?.SoBienLai }} —
+          {{ formatCurrency(adjustTarget?.SoTien) }})
         </div>
         <VaInput
           v-model.number="adjustForm.SoTien"

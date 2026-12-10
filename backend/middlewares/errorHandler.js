@@ -5,7 +5,6 @@ function errorHandler(err, req, res, _next) {
     return fail(res, err.message, err.status, err.data);
   }
 
-  // Xử lý lỗi ràng buộc PostgreSQL
   if (err && err.code) {
     switch (err.code) {
       case '23505':

@@ -2,8 +2,10 @@
   <div class="space-y-5">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
-        <h1 class="text-2xl font-bold">Thống kê doanh thu & Xuất báo cáo Excel (UC27)</h1>
-        <p class="text-sm text-[var(--va-secondary)]">Tổng hợp thu học phí, hoàn phí, bút toán điều chỉnh và doanh thu thuần</p>
+        <h1 class="text-2xl font-bold">Thống kê doanh thu & Xuất báo cáo Excel</h1>
+        <p class="text-sm text-[var(--va-secondary)]">
+          Tổng hợp thu học phí, hoàn phí, bút toán điều chỉnh và doanh thu thuần
+        </p>
       </div>
       <VaButton
         color="success"
@@ -125,7 +127,11 @@ const chartData = computed(() => ({
   datasets: [
     { label: 'Tổng thu', backgroundColor: '#10B981', data: report.value.BieuDo.map((b: any) => b.TongThu) },
     { label: 'Tổng hoàn', backgroundColor: '#EF4444', data: report.value.BieuDo.map((b: any) => b.TongHoan) },
-    { label: 'Doanh thu thuần', backgroundColor: '#2563EB', data: report.value.BieuDo.map((b: any) => b.DoanhThuThuan) },
+    {
+      label: 'Doanh thu thuần',
+      backgroundColor: '#2563EB',
+      data: report.value.BieuDo.map((b: any) => b.DoanhThuThuan),
+    },
   ],
 }))
 
@@ -133,7 +139,11 @@ const fetchReport = async () => {
   loading.value = true
   try {
     const res = await api.get('/finance/revenue', { params: filters.value })
-    report.value = res.data || { TongQuan: { TongThu: 0, TongHoan: 0, TongDieuChinh: 0, DoanhThuThuan: 0 }, BieuDo: [], GiaoDich: [] }
+    report.value = res.data || {
+      TongQuan: { TongThu: 0, TongHoan: 0, TongDieuChinh: 0, DoanhThuThuan: 0 },
+      BieuDo: [],
+      GiaoDich: [],
+    }
   } catch (err) {
     notify({ message: extractErrorMessage(err), color: 'danger' })
   } finally {

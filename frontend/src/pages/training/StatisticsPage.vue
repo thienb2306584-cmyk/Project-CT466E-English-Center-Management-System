@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-5">
     <div>
-      <h1 class="text-2xl font-bold">Thống kê hiệu quả đào tạo (UC24)</h1>
+      <h1 class="text-2xl font-bold">Thống kê hiệu quả đào tạo</h1>
       <p class="text-sm text-[var(--va-secondary)]">
         Theo dõi tỷ lệ lấp đầy lớp học, tỷ lệ đạt khóa học và điểm hài lòng của học viên
       </p>
@@ -62,7 +62,10 @@
       <VaCardTitle>Biểu đồ tỷ lệ lấp đầy sĩ số theo lớp (%)</VaCardTitle>
       <VaCardContent>
         <div class="h-64">
-          <BarChart :data="chartData" :options="{ responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }" />
+          <BarChart
+            :data="chartData"
+            :options="{ responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }"
+          />
         </div>
       </VaCardContent>
     </VaCard>
@@ -138,7 +141,10 @@ const fetchStats = async () => {
   loading.value = true
   try {
     const res = await api.get('/training/statistics', { params: filters.value })
-    stats.value = res.data || { TongQuan: { SoLop: 0, TyLeLapDayTB: 0, TyLeDatTB: 0, DiemHaiLongTB: 0 }, ChiTietLop: [] }
+    stats.value = res.data || {
+      TongQuan: { SoLop: 0, TyLeLapDayTB: 0, TyLeDatTB: 0, DiemHaiLongTB: 0 },
+      ChiTietLop: [],
+    }
   } catch (err) {
     notify({ message: extractErrorMessage(err), color: 'danger' })
   } finally {

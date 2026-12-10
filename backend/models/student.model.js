@@ -2,7 +2,6 @@ const db = require('../config/db');
 const { AppError } = require('../utils/response');
 const { generateId, PREFIXES } = require('../utils/idGenerator');
 
-// ======================== UC31: XEM THÔNG TIN HỌC TẬP CÁ NHÂN ========================
 async function getStudentLearningOverview(maHocVien) {
   const { rows: hvRows } = await db.query(
     `SELECT MaHocVien, HoTen, NgaySinh, GioiTinh, SoDienThoai, Email, DiaChi
@@ -38,7 +37,6 @@ async function getStudentLearningOverview(maHocVien) {
     [maHocVien]
   );
 
-  // Tiến độ các khóa học cho lộ trình gần nhất
   let tienDoLoTrinh = [];
   if (regRows[0]) {
     const activeReg = regRows[0];
@@ -69,7 +67,6 @@ async function getStudentLearningOverview(maHocVien) {
     });
   }
 
-  // Lịch học & điểm danh
   const { rows: schedRows } = await db.query(
     `SELECT lh.MaLichHoc, lh.MaLop, l.TenLop, lh.BuoiThu, lh.NgayHoc, lh.GioBatDau, lh.GioKetThuc,
             lh.LoaiBuoi, lh.GhiChu, p.TenPhong, ns.HoTen AS TenGiangVienDay,
@@ -86,7 +83,6 @@ async function getStudentLearningOverview(maHocVien) {
     [maHocVien]
   );
 
-  // Lịch sử biên lai học phí
   const { rows: txRows } = await db.query(
     `SELECT tx.MaGiaoDich, tx.LoaiGiaoDich, tx.SoTien, tx.HinhThuc, tx.SoBienLai, tx.LyDo, tx.NgayGiaoDich,
             lt.TenLoTrinh
@@ -162,7 +158,6 @@ async function getStudentLearningOverview(maHocVien) {
   };
 }
 
-// ======================== UC32: ĐÁNH GIÁ CHẤT LƯỢNG GIẢNG DẠY ========================
 async function listStudentEvaluations(maHocVien) {
   const { rows } = await db.query(
     `SELECT gd.MaGhiDanh, l.MaLop, l.TenLop, kh.TenKhoaHoc, ns.HoTen AS TenGiangVien,
@@ -237,7 +232,6 @@ async function submitEvaluation(maHocVien, { MaGhiDanh, DiemGiangVien, DiemChatL
   };
 }
 
-// ======================== UC33: NỘP ĐƠN THÔI HỌC ========================
 async function listStudentDropoutRequests(maHocVien) {
   const { rows: regRows } = await db.query(
     `SELECT dk.MaDangKy, lt.TenLoTrinh, dk.TrangThaiHocTap

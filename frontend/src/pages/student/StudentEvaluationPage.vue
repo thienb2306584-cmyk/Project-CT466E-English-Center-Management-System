@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-4">
     <div>
-      <h1 class="text-2xl font-bold">Đánh giá chất lượng giảng dạy cuối khóa (UC32)</h1>
+      <h1 class="text-2xl font-bold">Đánh giá chất lượng giảng dạy cuối khóa</h1>
       <p class="text-sm text-[var(--va-secondary)]">
         Phản hồi khách quan về giảng viên và chất lượng tổ chức khóa học (mỗi lượt học gửi 1 phiếu)
       </p>
@@ -15,15 +15,26 @@
         <VaCard v-for="item in evaluations" :key="item.MaGhiDanh">
           <VaCardTitle class="flex justify-between items-center">
             <span>{{ item.TenKhoaHoc }} ({{ item.TenLop }})</span>
-            <VaBadge :text="item.DaDanhGia ? 'Đã gửi đánh giá' : 'Chưa đánh giá'" :color="item.DaDanhGia ? 'success' : 'warning'" />
+            <VaBadge
+              :text="item.DaDanhGia ? 'Đã gửi đánh giá' : 'Chưa đánh giá'"
+              :color="item.DaDanhGia ? 'success' : 'warning'"
+            />
           </VaCardTitle>
           <VaCardContent class="space-y-3">
-            <div class="text-sm text-[var(--va-secondary)]">Giảng viên: <strong>{{ item.TenGiangVien }}</strong></div>
+            <div class="text-sm text-[var(--va-secondary)]">
+              Giảng viên: <strong>{{ item.TenGiangVien }}</strong>
+            </div>
 
             <div v-if="item.DaDanhGia" class="bg-[var(--va-background-element)] p-3 rounded text-sm space-y-1">
-              <div>Điểm giảng viên: <strong>{{ item.DiemGiangVien }} / 5.0</strong></div>
-              <div>Điểm chất lượng khóa học: <strong>{{ item.DiemChatLuong }} / 5.0</strong></div>
-              <div v-if="item.GopY">Góp ý: <em>{{ item.GopY }}</em></div>
+              <div>
+                Điểm giảng viên: <strong>{{ item.DiemGiangVien }} / 5.0</strong>
+              </div>
+              <div>
+                Điểm chất lượng khóa học: <strong>{{ item.DiemChatLuong }} / 5.0</strong>
+              </div>
+              <div v-if="item.GopY">
+                Góp ý: <em>{{ item.GopY }}</em>
+              </div>
               <div class="text-xs text-[var(--va-secondary)]">Đã gửi lúc: {{ formatDateTime(item.NgayGui) }}</div>
             </div>
 

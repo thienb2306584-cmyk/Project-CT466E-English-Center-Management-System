@@ -45,7 +45,7 @@ const routes: Array<RouteRecordRaw> = [
         component: () => import('../pages/common/ProfilePage.vue'),
         meta: { title: 'Thông tin cá nhân & Mật khẩu' },
       },
-      // NHAN_SU (UC07-UC11)
+
       {
         name: 'hr-staff',
         path: 'hr/staff',
@@ -76,7 +76,7 @@ const routes: Array<RouteRecordRaw> = [
         component: () => import('../pages/hr/EvaluationPage.vue'),
         meta: { roles: ['NHAN_SU'] as RoleCode[], title: 'Phân nhóm giảng viên K-means' },
       },
-      // DAO_TAO (UC12-UC24)
+
       {
         name: 'training-roadmaps',
         path: 'training/roadmaps',
@@ -119,7 +119,7 @@ const routes: Array<RouteRecordRaw> = [
         component: () => import('../pages/training/StatisticsPage.vue'),
         meta: { roles: ['DAO_TAO'] as RoleCode[], title: 'Thống kê hiệu quả đào tạo' },
       },
-      // KE_TOAN (UC25-UC27)
+
       {
         name: 'finance-collect',
         path: 'finance/collect',
@@ -138,14 +138,14 @@ const routes: Array<RouteRecordRaw> = [
         component: () => import('../pages/finance/RevenuePage.vue'),
         meta: { roles: ['KE_TOAN'] as RoleCode[], title: 'Doanh thu & Xuất Excel' },
       },
-      // GIANG_VIEN (UC28-UC30)
+
       {
         name: 'instructor-classes',
         path: 'instructor/classes',
         component: () => import('../pages/instructor/InstructorClassesPage.vue'),
         meta: { roles: ['GIANG_VIEN'] as RoleCode[], title: 'Lớp dạy, Điểm danh & Điểm' },
       },
-      // HOC_VIEN (UC31-UC33)
+
       {
         name: 'student-learning',
         path: 'student/learning',

@@ -32,7 +32,6 @@ Chart.register([
         if (meta.type === 'bar') {
           const bgColor = earningsColor
 
-          // Loop through each bar in the dataset
           meta.data.forEach(function (bar) {
             ctx.fillStyle = bgColor
             ctx.fillRect(bar.x - BR_THICKNESS / 2, 0, BR_THICKNESS, chart.chartArea.bottom)
@@ -57,7 +56,6 @@ onMounted(() => {
           labels: months,
           datasets: [
             {
-              // Show relative expenses ratio
               data: revenues.map(({ earning, expenses }) => (expenses / earning) * 100),
               backgroundColor: expensesColor,
               barThickness: BR_THICKNESS,

@@ -2,7 +2,6 @@ const db = require('../config/db');
 const { AppError } = require('../utils/response');
 const { generateId, PREFIXES } = require('../utils/idGenerator');
 
-// ======================== UC25: THU HỌC PHÍ ========================
 async function listPendingTuitions({ search = '' } = {}) {
   const params = [];
   const where = [`dk.TrangThaiHocPhi = 'CHUA_DONG'`, `dk.TrangThaiHocTap <> 'THOI_HOC'`];
@@ -104,7 +103,6 @@ async function collectTuition({ MaDangKy, SoBienLai, HinhThuc, LyDo }, maNhanVie
   });
 }
 
-// ======================== UC26: HOÀN HỌC PHÍ & BÚT TOÁN ĐIỀU CHỈNH ========================
 async function listRefundEligible() {
   const { rows } = await db.query(
     `SELECT d.MaDon, d.MaDangKy, d.LyDo AS LyDoThoiHoc, d.NgayGui, d.NgayDuyet,
@@ -377,7 +375,6 @@ async function listTransactions({ search = '', loaiGiaoDich = '' } = {}) {
   }));
 }
 
-// ======================== UC27: THỐNG KÊ DOANH THU ========================
 async function getRevenueReport({ ky = 'thang', tuNgay = '', denNgay = '' } = {}) {
   const params = [];
   const where = ['1=1'];

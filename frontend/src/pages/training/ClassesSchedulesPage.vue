@@ -4,7 +4,7 @@
       <div>
         <h1 class="text-2xl font-bold">Quản lý Lớp học & Lịch buổi học</h1>
         <p class="text-sm text-[var(--va-secondary)]">
-          Mở lớp tự động sinh lịch kiểm tra xung đột phòng/giảng viên (UC14) & Báo nghỉ/Dạy bù/Dạy thay (UC16)
+          Mở lớp tự động sinh lịch kiểm tra xung đột phòng/giảng viên & Báo nghỉ/Dạy bù/Dạy thay
         </p>
       </div>
       <VaButton color="primary" icon="add" @click="openCreateClass">Mở lớp học mới</VaButton>
@@ -68,7 +68,6 @@
       </VaCardContent>
     </VaCard>
 
-    <!-- Modal Mở lớp mới (UC14) -->
     <VaModal v-model="showCreateModal" title="Mở lớp học mới & Tự động sinh lịch" hide-default-actions size="large">
       <form class="space-y-4" @submit.prevent="submitCreateClass">
         <div class="grid sm:grid-cols-2 gap-3">
@@ -124,7 +123,6 @@
       </form>
     </VaModal>
 
-    <!-- Modal Sửa trạng thái lớp -->
     <VaModal v-model="showEditModal" title="Cập nhật thông tin lớp học" hide-default-actions size="small">
       <form class="space-y-3" @submit.prevent="submitEditClass">
         <VaInput v-model="editForm.TenLop" label="Tên lớp *" required />
@@ -147,10 +145,12 @@
       </form>
     </VaModal>
 
-    <!-- Modal Hủy lớp -->
     <VaModal v-model="showDeleteModal" title="Hủy / Xóa mềm lớp học" hide-default-actions size="small">
       <div class="space-y-3">
-        <p class="text-sm">Xác nhận hủy lớp <strong>{{ deletingClass?.TenLop }}</strong>:</p>
+        <p class="text-sm">
+          Xác nhận hủy lớp <strong>{{ deletingClass?.TenLop }}</strong
+          >:
+        </p>
         <VaTextarea v-model="deleteReason" label="Lý do hủy lớp *" required />
         <div class="flex justify-end gap-2">
           <VaButton preset="secondary" @click="showDeleteModal = false">Hủy</VaButton>
@@ -159,8 +159,12 @@
       </div>
     </VaModal>
 
-    <!-- Modal Chi tiết buổi học & UC16 -->
-    <VaModal v-model="showScheduleModal" :title="`Lịch buổi học - ${activeClass?.TenLop || ''}`" size="large" hide-default-actions>
+    <VaModal
+      v-model="showScheduleModal"
+      :title="`Lịch buổi học - ${activeClass?.TenLop || ''}`"
+      size="large"
+      hide-default-actions
+    >
       <VaInnerLoading :loading="loadingSchedules">
         <VaDataTable :items="schedules" :columns="scheduleColumns" no-data-html="Chưa có lịch học">
           <template #cell(BuoiThu)="{ rowData }">Buổi {{ rowData.BuoiThu }}</template>
@@ -180,9 +184,7 @@
               >
                 Báo nghỉ
               </VaButton>
-              <VaButton size="small" preset="secondary" color="info" @click="openMakeup(rowData)">
-                Dạy bù
-              </VaButton>
+              <VaButton size="small" preset="secondary" color="info" @click="openMakeup(rowData)"> Dạy bù </VaButton>
               <VaButton
                 v-if="rowData.LoaiBuoi !== 'BAO_NGHI'"
                 size="small"
@@ -200,7 +202,6 @@
       </div>
     </VaModal>
 
-    <!-- Modal Báo nghỉ -->
     <VaModal v-model="showLeaveModal" title="Báo nghỉ buổi học" hide-default-actions size="small">
       <form class="space-y-3" @submit.prevent="submitLeave">
         <p class="text-sm">Buổi {{ activeSession?.BuoiThu }} ({{ formatDate(activeSession?.NgayHoc) }})</p>
@@ -212,18 +213,24 @@
       </form>
     </VaModal>
 
-    <!-- Modal Xếp dạy bù -->
     <VaModal v-model="showMakeupModal" title="Xếp lịch dạy bù" hide-default-actions size="small">
       <form class="space-y-3" @submit.prevent="submitMakeup">
         <p class="text-xs text-[var(--va-secondary)]">
-          Cập nhật trực tiếp lịch mới trên bản ghi buổi {{ activeSession?.BuoiThu }} (ngày cũ: {{ formatDate(activeSession?.NgayHoc) }}).
+          Cập nhật trực tiếp lịch mới trên bản ghi buổi {{ activeSession?.BuoiThu }} (ngày cũ:
+          {{ formatDate(activeSession?.NgayHoc) }}).
         </p>
         <VaInput v-model="makeupForm.NgayHoc" type="date" label="Ngày dạy bù *" required />
         <div class="grid grid-cols-2 gap-2">
           <VaInput v-model="makeupForm.GioBatDau" type="time" label="Giờ bắt đầu *" required />
           <VaInput v-model="makeupForm.GioKetThuc" type="time" label="Giờ kết thúc *" required />
         </div>
-        <VaSelect v-model="makeupForm.MaPhong" :options="roomOptions" value-by="value" text-by="text" label="Phòng dạy bù *" />
+        <VaSelect
+          v-model="makeupForm.MaPhong"
+          :options="roomOptions"
+          value-by="value"
+          text-by="text"
+          label="Phòng dạy bù *"
+        />
         <VaInput v-model="makeupForm.GhiChu" label="Ghi chú" placeholder="VD: Dạy bù do nghỉ lễ..." />
         <div class="flex justify-end gap-2">
           <VaButton preset="secondary" @click="showMakeupModal = false">Hủy</VaButton>
@@ -232,7 +239,6 @@
       </form>
     </VaModal>
 
-    <!-- Modal Phân công dạy thay -->
     <VaModal v-model="showSubModal" title="Phân công giảng viên dạy thay" hide-default-actions size="small">
       <form class="space-y-3" @submit.prevent="submitSubstitute">
         <VaSelect

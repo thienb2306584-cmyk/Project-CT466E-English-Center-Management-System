@@ -1,7 +1,8 @@
 <template>
   <div class="min-h-screen flex flex-col bg-[var(--va-background-primary)] text-[var(--va-text-primary)]">
-    <!-- Header (Section 2.4.1) -->
-    <header class="sticky top-0 z-30 bg-[var(--va-background-secondary)] border-b border-[var(--va-background-border)] shadow-sm">
+    <header
+      class="sticky top-0 z-30 bg-[var(--va-background-secondary)] border-b border-[var(--va-background-border)] shadow-sm"
+    >
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
         <RouterLink :to="{ name: 'public-home' }" class="flex items-center">
           <VuesticLogo :show-subtitle="true" />
@@ -14,23 +15,19 @@
         </nav>
 
         <div class="flex items-center gap-2">
-          <VaButton v-if="isLoggedIn" color="primary" :to="{ name: 'dashboard' }" icon="dashboard">
-            Vào cổng làm việc
-          </VaButton>
-          <VaButton v-else color="primary" :to="{ name: 'login' }" icon="login">
-            Đăng nhập
-          </VaButton>
+          <VaButton v-if="isLoggedIn" color="primary" :to="{ name: 'dashboard' }" icon="dashboard"> </VaButton>
+          <VaButton v-else color="primary" :to="{ name: 'login' }" icon="login"> Đăng nhập </VaButton>
         </div>
       </div>
     </header>
 
-    <!-- Main Content -->
     <main class="flex-1">
-      <!-- Hero / Giới thiệu trung tâm -->
       <section id="gioi-thieu" class="bg-gradient-to-br from-blue-700 via-blue-800 to-indigo-900 text-white py-16 px-4">
         <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-10 items-center">
           <div>
-            <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-semibold uppercase tracking-wider mb-4">
+            <span
+              class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-semibold uppercase tracking-wider mb-4"
+            >
               Hệ thống đào tạo chuẩn quốc tế
             </span>
             <h1 class="text-3xl sm:text-5xl font-bold leading-tight mb-4">
@@ -44,9 +41,7 @@
               <VaButton color="warning" size="large" href="#giu-cho" icon="edit_calendar">
                 Đăng ký giữ chỗ ngay
               </VaButton>
-              <VaButton preset="secondary" color="white" size="large" href="#lo-trinh" icon="menu_book">
-                Xem các lộ trình
-              </VaButton>
+              <VaButton color="white" size="large" href="#lo-trinh" icon="menu_book"> Xem các lộ trình </VaButton>
             </div>
           </div>
           <div class="grid grid-cols-2 gap-4">
@@ -74,7 +69,6 @@
         </div>
       </section>
 
-      <!-- Danh sách Lộ trình & Khóa học (UC05) -->
       <section id="lo-trinh" class="max-w-7xl mx-auto px-4 sm:px-6 py-14">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
@@ -102,7 +96,9 @@
           </VaAlert>
 
           <div v-for="rm in filteredRoadmaps" :key="rm.MaLoTrinh" class="mb-10">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-2 border-b border-[var(--va-background-border)]">
+            <div
+              class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-2 border-b border-[var(--va-background-border)]"
+            >
               <div>
                 <h3 class="text-xl font-bold text-primary">{{ rm.TenLoTrinh }}</h3>
                 <p class="text-sm text-[var(--va-secondary)]">{{ rm.MoTa }}</p>
@@ -111,14 +107,20 @@
             </div>
 
             <div class="grid md:grid-cols-3 gap-5">
-              <VaCard v-for="course in rm.KhoaHoc" :key="course.MaKhoaHoc" class="flex flex-col justify-between border border-[var(--va-background-border)]">
+              <VaCard
+                v-for="course in rm.KhoaHoc"
+                :key="course.MaKhoaHoc"
+                class="flex flex-col justify-between border border-[var(--va-background-border)]"
+              >
                 <VaCardTitle class="flex items-start justify-between gap-2">
                   <span>{{ course.TenKhoaHoc }}</span>
                   <VaBadge :text="`Cấp ${course.ThuTu}`" color="primary" />
                 </VaCardTitle>
                 <VaCardContent class="flex-1 flex flex-col justify-between">
                   <div>
-                    <p class="text-sm text-[var(--va-secondary)] mb-4">{{ course.MoTa || 'Chương trình đào tạo chuẩn hóa tại ECMS.' }}</p>
+                    <p class="text-sm text-[var(--va-secondary)] mb-4">
+                      {{ course.MoTa || 'Chương trình đào tạo chuẩn hóa tại ECMS.' }}
+                    </p>
                     <div class="space-y-2 text-sm">
                       <div class="flex justify-between">
                         <span class="text-[var(--va-secondary)]">Đầu vào tối thiểu:</span>
@@ -126,7 +128,9 @@
                       </div>
                       <div class="flex justify-between">
                         <span class="text-[var(--va-secondary)]">Thời lượng:</span>
-                        <span class="font-semibold">{{ course.TongSoBuoi }} buổi ({{ course.SoBuoiTrongTuan }} buổi/tuần)</span>
+                        <span class="font-semibold"
+                          >{{ course.TongSoBuoi }} buổi ({{ course.SoBuoiTrongTuan }} buổi/tuần)</span
+                        >
                       </div>
                       <div class="flex justify-between">
                         <span class="text-[var(--va-secondary)]">Học phí niêm yết:</span>
@@ -135,10 +139,20 @@
                     </div>
                   </div>
                   <div class="flex gap-2 mt-5 pt-3 border-t border-[var(--va-background-border)]">
-                    <VaButton preset="secondary" size="small" class="flex-1" @click="openCourseDetail(course.MaKhoaHoc)">
+                    <VaButton
+                      preset="secondary"
+                      size="small"
+                      class="flex-1"
+                      @click="openCourseDetail(course.MaKhoaHoc)"
+                    >
                       Xem chi tiết
                     </VaButton>
-                    <VaButton color="primary" size="small" class="flex-1" @click="selectCourseForReserve(course.MaKhoaHoc)">
+                    <VaButton
+                      color="primary"
+                      size="small"
+                      class="flex-1"
+                      @click="selectCourseForReserve(course.MaKhoaHoc)"
+                    >
                       Giữ chỗ
                     </VaButton>
                   </div>
@@ -149,41 +163,41 @@
         </VaInnerLoading>
       </section>
 
-      <!-- Đăng ký giữ chỗ trực tuyến (UC06) -->
-      <section id="giu-cho" class="bg-[var(--va-background-secondary)] border-t border-[var(--va-background-border)] py-14 px-4">
+      <section
+        id="giu-cho"
+        class="bg-[var(--va-background-secondary)] border-t border-[var(--va-background-border)] py-14 px-4"
+      >
         <div class="max-w-3xl mx-auto">
           <VaCard class="p-2 sm:p-4">
             <VaCardTitle class="text-xl font-bold">Đăng ký giữ chỗ trực tuyến & Đặt lịch kiểm tra đầu vào</VaCardTitle>
             <VaCardContent>
               <p class="text-sm text-[var(--va-secondary)] mb-6">
-                Điền thông tin bên dưới để nhận mã phiếu giữ chỗ và thời hạn đến trung tâm làm bài đánh giá năng lực đầu vào.
+                Điền thông tin bên dưới để nhận mã phiếu giữ chỗ và thời hạn đến trung tâm làm bài đánh giá năng lực đầu
+                vào.
               </p>
 
               <VaAlert v-if="reservationResult" color="success" class="mb-5">
                 <div class="font-bold mb-1">Đăng ký giữ chỗ thành công!</div>
-                <div>Mã phiếu giữ chỗ: <strong>{{ reservationResult.MaGiuCho }}</strong></div>
-                <div>Khóa học quan tâm: <strong>{{ reservationResult.TenKhoaHoc }}</strong></div>
-                <div>Hạn chót đến kiểm tra đầu vào: <strong>{{ formatDate(reservationResult.HanKiemTra) }}</strong></div>
+                <div>
+                  Mã phiếu giữ chỗ: <strong>{{ reservationResult.MaGiuCho }}</strong>
+                </div>
+                <div>
+                  Khóa học quan tâm: <strong>{{ reservationResult.TenKhoaHoc }}</strong>
+                </div>
+                <div>
+                  Hạn chót đến kiểm tra đầu vào: <strong>{{ formatDate(reservationResult.HanKiemTra) }}</strong>
+                </div>
               </VaAlert>
 
               <form class="grid sm:grid-cols-2 gap-4" @submit.prevent="submitReservation">
-                <VaInput
-                  v-model="reserveForm.HoTen"
-                  label="Họ và tên *"
-                  placeholder="Ví dụ: Nguyễn Văn An"
-                  required
-                />
+                <VaInput v-model="reserveForm.HoTen" label="Họ và tên *" placeholder="Ví dụ: Nguyễn Văn An" required />
                 <VaInput
                   v-model="reserveForm.SoDienThoai"
                   label="Số điện thoại *"
                   placeholder="Ví dụ: 0901234567"
                   required
                 />
-                <VaInput
-                  v-model="reserveForm.Email"
-                  label="Email (tùy chọn)"
-                  placeholder="example@gmail.com"
-                />
+                <VaInput v-model="reserveForm.Email" label="Email (tùy chọn)" placeholder="example@gmail.com" />
                 <VaSelect
                   v-model="reserveForm.MaKhoaHoc"
                   :options="allCourseOptions"
@@ -204,7 +218,6 @@
       </section>
     </main>
 
-    <!-- Footer -->
     <footer id="lien-he" class="bg-slate-900 text-slate-300 py-8 px-4">
       <div class="max-w-7xl mx-auto grid sm:grid-cols-3 gap-6 text-sm">
         <div>
@@ -224,7 +237,6 @@
       </div>
     </footer>
 
-    <!-- Modal chi tiết khóa học -->
     <VaModal v-model="showCourseModal" title="Chi tiết khóa học" size="medium" hide-default-actions>
       <VaInnerLoading :loading="loadingDetail">
         <div v-if="courseDetail" class="space-y-4">
@@ -234,11 +246,21 @@
             <p class="text-sm text-[var(--va-secondary)] mt-1">{{ courseDetail.MoTa }}</p>
           </div>
           <div class="grid grid-cols-2 gap-3 bg-[var(--va-background-element)] p-3 rounded-lg text-sm">
-            <div>Cấp độ: <strong>Thứ tự {{ courseDetail.ThuTu }}</strong></div>
-            <div>Điểm đầu vào tối thiểu: <strong>{{ courseDetail.DiemDauVaoToiThieu }}</strong></div>
-            <div>Tổng số buổi: <strong>{{ courseDetail.TongSoBuoi }} buổi</strong></div>
-            <div>Số buổi/tuần: <strong>{{ courseDetail.SoBuoiTrongTuan }} buổi</strong></div>
-            <div class="col-span-2">Học phí: <strong class="text-primary text-base">{{ formatCurrency(courseDetail.HocPhi) }}</strong></div>
+            <div>
+              Cấp độ: <strong>Thứ tự {{ courseDetail.ThuTu }}</strong>
+            </div>
+            <div>
+              Điểm đầu vào tối thiểu: <strong>{{ courseDetail.DiemDauVaoToiThieu }}</strong>
+            </div>
+            <div>
+              Tổng số buổi: <strong>{{ courseDetail.TongSoBuoi }} buổi</strong>
+            </div>
+            <div>
+              Số buổi/tuần: <strong>{{ courseDetail.SoBuoiTrongTuan }} buổi</strong>
+            </div>
+            <div class="col-span-2">
+              Học phí: <strong class="text-primary text-base">{{ formatCurrency(courseDetail.HocPhi) }}</strong>
+            </div>
           </div>
           <div>
             <div class="font-semibold text-sm mb-2">Lớp học đang mở / sắp khai giảng:</div>
@@ -306,9 +328,7 @@ const reserveForm = ref({
 const submittingReserve = ref(false)
 const reservationResult = ref<any>(null)
 
-const roadmapFilterOptions = computed(() =>
-  roadmaps.value.map((r) => ({ value: r.MaLoTrinh, text: r.TenLoTrinh })),
-)
+const roadmapFilterOptions = computed(() => roadmaps.value.map((r) => ({ value: r.MaLoTrinh, text: r.TenLoTrinh })))
 
 const filteredRoadmaps = computed(() => {
   if (!selectedRoadmapFilter.value) return roadmaps.value

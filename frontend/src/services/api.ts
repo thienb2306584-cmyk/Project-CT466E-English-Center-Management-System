@@ -36,8 +36,7 @@ export interface ApiResponse<T = any> {
 }
 
 const api = {
-  get: <T = any>(url: string, config?: AxiosRequestConfig) =>
-    instance.get(url, config) as Promise<ApiResponse<T>>,
+  get: <T = any>(url: string, config?: AxiosRequestConfig) => instance.get(url, config) as Promise<ApiResponse<T>>,
   post: <T = any>(url: string, data?: any, config?: AxiosRequestConfig) =>
     instance.post(url, data, config) as Promise<ApiResponse<T>>,
   put: <T = any>(url: string, data?: any, config?: AxiosRequestConfig) =>

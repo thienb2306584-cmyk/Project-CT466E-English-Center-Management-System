@@ -82,7 +82,7 @@ const quickLinks = computed(() => {
       { name: 'hr-accounts', label: 'Cấp & Khóa tài khoản', icon: 'key' },
       { name: 'hr-configs', label: 'Cấu hình tham số hệ thống', icon: 'tune' },
       { name: 'hr-audit-logs', label: 'Tra cứu nhật ký hệ thống', icon: 'history' },
-      { name: 'hr-evaluation', label: 'Đánh giá & Phân nhóm K-means', icon: 'analytics' },
+      { name: 'hr-evaluation', label: 'Đánh giá & Xếp loại giảng viên', icon: 'analytics' },
     ]
   }
   if (role === 'GIANG_VIEN') {

@@ -7,12 +7,11 @@
 
     <VaTabs v-model="activeTab">
       <template #tabs>
-        <VaTab name="roadmaps">Lộ trình đào tạo (UC12)</VaTab>
-        <VaTab name="courses">Danh mục khóa học (UC13)</VaTab>
+        <VaTab name="roadmaps">Lộ trình đào tạo </VaTab>
+        <VaTab name="courses">Danh mục khóa học </VaTab>
       </template>
     </VaTabs>
 
-    <!-- TAB LỘ TRÌNH -->
     <VaCard v-if="activeTab === 'roadmaps'">
       <VaCardContent class="space-y-4">
         <div class="flex flex-wrap justify-between gap-3">
@@ -36,16 +35,26 @@
           </template>
           <template #cell(actions)="{ rowData }">
             <div class="flex gap-2">
-              <VaButton size="small" preset="secondary" icon="visibility" @click="filterCourseByRoadmap(rowData.MaLoTrinh)" />
+              <VaButton
+                size="small"
+                preset="secondary"
+                icon="visibility"
+                @click="filterCourseByRoadmap(rowData.MaLoTrinh)"
+              />
               <VaButton size="small" preset="secondary" icon="edit" @click="openRmEdit(rowData)" />
-              <VaButton size="small" preset="secondary" color="danger" icon="delete" @click="openDelete('roadmap', rowData)" />
+              <VaButton
+                size="small"
+                preset="secondary"
+                color="danger"
+                icon="delete"
+                @click="openDelete('roadmap', rowData)"
+              />
             </div>
           </template>
         </VaDataTable>
       </VaCardContent>
     </VaCard>
 
-    <!-- TAB KHÓA HỌC -->
     <VaCard v-else>
       <VaCardContent class="space-y-4">
         <div class="flex flex-wrap justify-between gap-3">
@@ -59,7 +68,13 @@
               clearable
               class="w-64"
             />
-            <VaInput v-model="courseSearch" label="Tìm khóa học" placeholder="Mã hoặc tên khóa..." clearable class="w-64" />
+            <VaInput
+              v-model="courseSearch"
+              label="Tìm khóa học"
+              placeholder="Mã hoặc tên khóa..."
+              clearable
+              class="w-64"
+            />
           </div>
           <div class="flex items-end">
             <VaButton color="primary" icon="add" @click="openCourseCreate">Thêm khóa học</VaButton>
@@ -81,14 +96,19 @@
           <template #cell(actions)="{ rowData }">
             <div class="flex gap-2">
               <VaButton size="small" preset="secondary" icon="edit" @click="openCourseEdit(rowData)" />
-              <VaButton size="small" preset="secondary" color="danger" icon="delete" @click="openDelete('course', rowData)" />
+              <VaButton
+                size="small"
+                preset="secondary"
+                color="danger"
+                icon="delete"
+                @click="openDelete('course', rowData)"
+              />
             </div>
           </template>
         </VaDataTable>
       </VaCardContent>
     </VaCard>
 
-    <!-- Modal Lộ trình -->
     <VaModal v-model="showRmModal" :title="rmEdit ? 'Cập nhật lộ trình' : 'Thêm lộ trình mới'" hide-default-actions>
       <form class="space-y-3" @submit.prevent="submitRm">
         <VaInput
@@ -117,8 +137,11 @@
       </form>
     </VaModal>
 
-    <!-- Modal Khóa học -->
-    <VaModal v-model="showCourseModal" :title="courseEdit ? 'Cập nhật khóa học' : 'Thêm khóa học mới'" hide-default-actions>
+    <VaModal
+      v-model="showCourseModal"
+      :title="courseEdit ? 'Cập nhật khóa học' : 'Thêm khóa học mới'"
+      hide-default-actions
+    >
       <form class="space-y-3" @submit.prevent="submitCourse">
         <div class="grid sm:grid-cols-2 gap-3">
           <VaSelect
@@ -139,10 +162,31 @@
         <VaInput v-model="courseForm.TenKhoaHoc" label="Tên khóa học *" required />
         <div class="grid sm:grid-cols-2 gap-3">
           <VaInput v-model.number="courseForm.ThuTu" type="number" min="1" label="Thứ tự cấp độ *" required />
-          <VaInput v-model.number="courseForm.DiemDauVaoToiThieu" type="number" step="0.5" min="0" label="Điểm đầu vào tối thiểu *" required />
+          <VaInput
+            v-model.number="courseForm.DiemDauVaoToiThieu"
+            type="number"
+            step="0.5"
+            min="0"
+            label="Điểm đầu vào tối thiểu *"
+            required
+          />
           <VaInput v-model.number="courseForm.TongSoBuoi" type="number" min="1" label="Tổng số buổi *" required />
-          <VaInput v-model.number="courseForm.SoBuoiTrongTuan" type="number" min="1" max="7" label="Số buổi / tuần *" required />
-          <VaInput v-model.number="courseForm.HocPhi" type="number" min="0" step="10000" label="Học phí niêm yết (VNĐ) *" required />
+          <VaInput
+            v-model.number="courseForm.SoBuoiTrongTuan"
+            type="number"
+            min="1"
+            max="7"
+            label="Số buổi / tuần *"
+            required
+          />
+          <VaInput
+            v-model.number="courseForm.HocPhi"
+            type="number"
+            min="0"
+            step="10000"
+            label="Học phí niêm yết (VNĐ) *"
+            required
+          />
           <VaSelect
             v-if="courseEdit"
             v-model="courseForm.TrangThai"
@@ -163,7 +207,6 @@
       </form>
     </VaModal>
 
-    <!-- Modal Xóa mềm -->
     <VaModal v-model="showDeleteModal" title="Xác nhận xóa mềm" hide-default-actions size="small">
       <div class="space-y-3">
         <p class="text-sm">Nhập lý do để lưu vết nhật ký hệ thống trước khi xóa mềm.</p>

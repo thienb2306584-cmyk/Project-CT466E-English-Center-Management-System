@@ -2,7 +2,7 @@
   <div class="space-y-5">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
-        <h1 class="text-2xl font-bold">Đánh giá & Phân nhóm chất lượng giảng viên (K-means)</h1>
+        <h1 class="text-2xl font-bold">Đánh giá & Phân nhóm chất lượng giảng viên</h1>
         <p class="text-sm text-[var(--va-secondary)]">
           Tổng hợp Điểm đánh giá TB, Tỷ lệ chuyên cần và Tỷ lệ hoàn thành khóa học để phân cụm giảng viên
         </p>
@@ -13,9 +13,7 @@
       <VaCardContent class="grid sm:grid-cols-4 gap-3 items-end">
         <VaInput v-model="tuNgay" type="date" label="Từ ngày (tùy chọn)" />
         <VaInput v-model="denNgay" type="date" label="Đến ngày (tùy chọn)" />
-        <VaButton color="primary" icon="play_arrow" :loading="running" @click="runClustering">
-          Chạy phân nhóm K-means
-        </VaButton>
+        <VaButton color="primary" icon="play_arrow" :loading="running" @click="runClustering"> Chạy đánh giá </VaButton>
         <VaButton preset="secondary" icon="refresh" @click="fetchSaved">Tải kết quả đã lưu</VaButton>
       </VaCardContent>
     </VaCard>
@@ -53,10 +51,17 @@
     <VaCard>
       <VaCardTitle>Bảng kết quả phân nhóm giảng viên</VaCardTitle>
       <VaCardContent>
-        <VaDataTable :items="items" :columns="columns" :loading="loading" no-data-html="Chưa có dữ liệu phân nhóm. Nhấn 'Chạy phân nhóm K-means' để thực hiện.">
+        <VaDataTable
+          :items="items"
+          :columns="columns"
+          :loading="loading"
+          no-data-html="Chưa có dữ liệu phân nhóm. Nhấn 'Chạy đánh giá' để thực hiện."
+        >
           <template #cell(TenGiangVien)="{ rowData }">
             <div class="font-semibold">{{ rowData.TenGiangVien }}</div>
-            <div class="text-xs text-[var(--va-secondary)]">{{ rowData.MaGiangVien }} • {{ rowData.ChuyenMon || '' }}</div>
+            <div class="text-xs text-[var(--va-secondary)]">
+              {{ rowData.MaGiangVien }} • {{ rowData.ChuyenMon || '' }}
+            </div>
           </template>
           <template #cell(DiemDanhGiaTB)="{ rowData }">
             <strong>{{ rowData.DiemDanhGiaTB }}</strong> / 5.0

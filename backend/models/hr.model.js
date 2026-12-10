@@ -25,7 +25,6 @@ function mapStaffRow(r) {
   };
 }
 
-// ======================== UC07: QUẢN LÝ HỒ SƠ NHÂN SỰ ========================
 async function listStaff({ search = '', trangThai = '' } = {}) {
   const params = [];
   const where = [`ns.TrangThai <> 'DA_XOA'`];
@@ -192,7 +191,6 @@ async function softDeleteStaff(maNhanSu, lyDo, maTaiKhoanThucHien) {
   });
 }
 
-// ======================== UC08: QUẢN LÝ TÀI KHOẢN ========================
 async function listAccounts({ search = '', maVaiTro = '', trangThai = '' } = {}) {
   const params = [];
   const where = [`tk.TrangThai <> 'DA_XOA'`];
@@ -342,7 +340,6 @@ async function toggleAccountStatus(maTaiKhoan, trangThaiMoi, lyDo, maTaiKhoanThu
   });
 }
 
-// ======================== UC09: QUẢN LÝ CẤU HÌNH HỆ THỐNG ========================
 async function listConfigs() {
   const { rows } = await db.query(
     `SELECT MaCauHinh, GiaTri, MoTa, NgayCapNhat FROM cau_hinh_he_thong ORDER BY MaCauHinh ASC`
@@ -402,7 +399,6 @@ async function updateConfig(maCauHinh, giaTri, lyDo, maTaiKhoanThucHien) {
   });
 }
 
-// ======================== UC10: TRA CỨU NHẬT KÝ HỆ THỐNG ========================
 async function listAuditLogs({ search = '', hanhDong = '', bangTacDong = '', tuNgay = '', denNgay = '' } = {}) {
   const params = [];
   const where = ['1=1'];
@@ -454,7 +450,6 @@ async function listAuditLogs({ search = '', hanhDong = '', bangTacDong = '', tuN
   }));
 }
 
-// ======================== UC11: ĐÁNH GIÁ & PHÂN NHÓM GIẢNG VIÊN (K-MEANS) ========================
 async function getSavedInstructorEvaluations() {
   const { rows } = await db.query(
     `SELECT pn.MaPhanNhom, pn.MaGiangVien, ns.HoTen AS TenGiangVien, ns.ChuyenMon,

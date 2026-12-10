@@ -1,21 +1,18 @@
--- ============================================================================
--- HỆ THỐNG QUẢN LÝ TRUNG TÂM TIẾNG ANH (ECMS)
--- Lược đồ cơ sở dữ liệu PostgreSQL (21 bảng chuẩn BCNF)
--- ============================================================================
+
 
 DROP SCHEMA IF EXISTS public CASCADE;
 CREATE SCHEMA public;
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
--- 1. vai_tro: Danh mục vai trò người dùng
+
 CREATE TABLE vai_tro (
     MaVaiTro VARCHAR(30) PRIMARY KEY,
     TenVaiTro VARCHAR(100) NOT NULL,
     MoTa TEXT
 );
 
--- 2. tai_khoan: Tài khoản đăng nhập hệ thống
+
 CREATE TABLE tai_khoan (
     MaTaiKhoan VARCHAR(30) PRIMARY KEY,
     MaVaiTro VARCHAR(30) NOT NULL REFERENCES vai_tro(MaVaiTro) ON DELETE RESTRICT,
@@ -31,7 +28,7 @@ CREATE UNIQUE INDEX uq_tai_khoan_tendangnhap_active
     ON tai_khoan(TenDangNhap)
     WHERE TrangThai <> 'DA_XOA';
 
--- 3. ho_so_nhan_su: Hồ sơ nhân viên và giảng viên
+
 CREATE TABLE ho_so_nhan_su (
     MaNhanSu VARCHAR(30) PRIMARY KEY,
     MaTaiKhoan VARCHAR(30) UNIQUE REFERENCES tai_khoan(MaTaiKhoan) ON DELETE SET NULL,
@@ -48,7 +45,6 @@ CREATE TABLE ho_so_nhan_su (
     NgayCapNhat TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- 4. cau_hinh_he_thong: Tham số cấu hình vận hành động
 CREATE TABLE cau_hinh_he_thong (
     MaCauHinh VARCHAR(50) PRIMARY KEY,
     GiaTri VARCHAR(255) NOT NULL,
@@ -56,7 +52,6 @@ CREATE TABLE cau_hinh_he_thong (
     NgayCapNhat TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- 5. nhat_ky_he_thong: Nhật ký thao tác nhạy cảm
 CREATE TABLE nhat_ky_he_thong (
     MaNhatKy SERIAL PRIMARY KEY,
     MaTaiKhoan VARCHAR(30) REFERENCES tai_khoan(MaTaiKhoan) ON DELETE SET NULL,
@@ -67,7 +62,6 @@ CREATE TABLE nhat_ky_he_thong (
     ThoiGian TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- 6. lo_trinh: Lộ trình đào tạo
 CREATE TABLE lo_trinh (
     MaLoTrinh VARCHAR(30) PRIMARY KEY,
     TenLoTrinh VARCHAR(150) NOT NULL,
@@ -77,7 +71,6 @@ CREATE TABLE lo_trinh (
     NgayCapNhat TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- 7. khoa_hoc: Khóa học thuộc lộ trình
 CREATE TABLE khoa_hoc (
     MaKhoaHoc VARCHAR(30) PRIMARY KEY,
     MaLoTrinh VARCHAR(30) NOT NULL REFERENCES lo_trinh(MaLoTrinh) ON DELETE RESTRICT,
@@ -94,7 +87,6 @@ CREATE TABLE khoa_hoc (
     CONSTRAINT uq_khoa_hoc_lotrinh_thutu UNIQUE (MaLoTrinh, ThuTu)
 );
 
--- 8. dang_ky_giu_cho: Phiếu giữ chỗ trực tuyến cho khách vãng lai
 CREATE TABLE dang_ky_giu_cho (
     MaGiuCho VARCHAR(30) PRIMARY KEY,
     MaKhoaHoc VARCHAR(30) NOT NULL REFERENCES khoa_hoc(MaKhoaHoc) ON DELETE RESTRICT,
@@ -107,7 +99,6 @@ CREATE TABLE dang_ky_giu_cho (
         CHECK (TrangThai IN ('CHO_KIEM_TRA', 'DA_TIEP_NHAN', 'HET_HIEU_LUC', 'DA_XOA'))
 );
 
--- 9. phong_hoc: Danh mục phòng học
 CREATE TABLE phong_hoc (
     MaPhong VARCHAR(30) PRIMARY KEY,
     TenPhong VARCHAR(100) NOT NULL,
@@ -116,7 +107,6 @@ CREATE TABLE phong_hoc (
         CHECK (TrangThai IN ('SAN_SANG', 'BAO_TRI', 'DA_XOA'))
 );
 
--- 10. lop_hoc: Thông tin lớp học
 CREATE TABLE lop_hoc (
     MaLop VARCHAR(30) PRIMARY KEY,
     MaKhoaHoc VARCHAR(30) NOT NULL REFERENCES khoa_hoc(MaKhoaHoc) ON DELETE RESTRICT,
@@ -133,7 +123,6 @@ CREATE TABLE lop_hoc (
     CHECK (NgayKetThuc >= NgayBatDau)
 );
 
--- 11. lich_hoc: Lịch chi tiết từng buổi học
 CREATE TABLE lich_hoc (
     MaLichHoc VARCHAR(30) PRIMARY KEY,
     MaLop VARCHAR(30) NOT NULL REFERENCES lop_hoc(MaLop) ON DELETE CASCADE,
@@ -154,7 +143,6 @@ CREATE INDEX idx_lich_hoc_ngay ON lich_hoc(NgayHoc);
 CREATE INDEX idx_lich_hoc_gv ON lich_hoc(MaGiangVienDay, NgayHoc);
 CREATE INDEX idx_lich_hoc_phong ON lich_hoc(MaPhong, NgayHoc);
 
--- 12. hoc_vien: Hồ sơ học viên
 CREATE TABLE hoc_vien (
     MaHocVien VARCHAR(30) PRIMARY KEY,
     MaTaiKhoan VARCHAR(30) UNIQUE REFERENCES tai_khoan(MaTaiKhoan) ON DELETE SET NULL,
@@ -170,7 +158,6 @@ CREATE TABLE hoc_vien (
     NgayCapNhat TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- 13. kiem_tra_dau_vao: Kết quả kiểm tra năng lực đầu vào (hỗ trợ 2 hoặc 4 kỹ năng)
 CREATE TABLE kiem_tra_dau_vao (
     MaKetQuaDauVao VARCHAR(30) PRIMARY KEY,
     MaHocVien VARCHAR(30) NOT NULL REFERENCES hoc_vien(MaHocVien) ON DELETE CASCADE,
@@ -183,7 +170,6 @@ CREATE TABLE kiem_tra_dau_vao (
     NgayKiemTra DATE NOT NULL DEFAULT CURRENT_DATE
 );
 
--- 14. dang_ky_lo_trinh: Hồ sơ đăng ký lộ trình học tập
 CREATE TABLE dang_ky_lo_trinh (
     MaDangKy VARCHAR(30) PRIMARY KEY,
     MaHocVien VARCHAR(30) NOT NULL REFERENCES hoc_vien(MaHocVien) ON DELETE RESTRICT,
@@ -207,7 +193,7 @@ CREATE UNIQUE INDEX uq_dang_ky_active_hv
     ON dang_ky_lo_trinh(MaHocVien)
     WHERE TrangThaiHocTap IN ('CHO_THANH_TOAN', 'DANG_HOC');
 
--- 15. ghi_danh: Thông tin xếp lớp / ghi danh theo từng khóa trong lộ trình
+
 CREATE TABLE ghi_danh (
     MaGhiDanh VARCHAR(30) PRIMARY KEY,
     MaDangKy VARCHAR(30) NOT NULL REFERENCES dang_ky_lo_trinh(MaDangKy) ON DELETE CASCADE,
@@ -218,7 +204,7 @@ CREATE TABLE ghi_danh (
     CONSTRAINT uq_ghi_danh_dk_lop UNIQUE (MaDangKy, MaLop)
 );
 
--- 16. diem_danh: Điểm danh học viên theo từng buổi học
+
 CREATE TABLE diem_danh (
     MaLichHoc VARCHAR(30) NOT NULL REFERENCES lich_hoc(MaLichHoc) ON DELETE CASCADE,
     MaGhiDanh VARCHAR(30) NOT NULL REFERENCES ghi_danh(MaGhiDanh) ON DELETE CASCADE,
@@ -228,7 +214,7 @@ CREATE TABLE diem_danh (
     PRIMARY KEY (MaLichHoc, MaGhiDanh)
 );
 
--- 17. ket_qua_hoc_tap: Điểm đánh giá kỹ năng và xếp loại cuối khóa
+
 CREATE TABLE ket_qua_hoc_tap (
     MaGhiDanh VARCHAR(30) PRIMARY KEY REFERENCES ghi_danh(MaGhiDanh) ON DELETE CASCADE,
     DiemNghe DECIMAL(6,2) CHECK (DiemNghe >= 0),
@@ -241,7 +227,7 @@ CREATE TABLE ket_qua_hoc_tap (
     NgayDanhGia DATE
 );
 
--- 18. phieu_danh_gia: Phiếu đánh giá chất lượng giảng dạy cuối khóa của học viên
+
 CREATE TABLE phieu_danh_gia (
     MaDanhGia VARCHAR(30) PRIMARY KEY,
     MaGhiDanh VARCHAR(30) NOT NULL UNIQUE REFERENCES ghi_danh(MaGhiDanh) ON DELETE CASCADE,
@@ -251,7 +237,7 @@ CREATE TABLE phieu_danh_gia (
     NgayGui TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- 19. don_thoi_hoc: Đơn xin thôi học giữa chừng
+
 CREATE TABLE don_thoi_hoc (
     MaDon VARCHAR(30) PRIMARY KEY,
     MaDangKy VARCHAR(30) NOT NULL UNIQUE REFERENCES dang_ky_lo_trinh(MaDangKy) ON DELETE CASCADE,
@@ -263,7 +249,6 @@ CREATE TABLE don_thoi_hoc (
         CHECK (TrangThai IN ('CHO_DUYET', 'DA_DUYET', 'TU_CHOI'))
 );
 
--- 20. giao_dich_tai_chinh: Sổ cái thu - hoàn - điều chỉnh bất biến
 CREATE TABLE giao_dich_tai_chinh (
     MaGiaoDich VARCHAR(30) PRIMARY KEY,
     MaDangKy VARCHAR(30) NOT NULL REFERENCES dang_ky_lo_trinh(MaDangKy) ON DELETE RESTRICT,
@@ -279,7 +264,6 @@ CREATE TABLE giao_dich_tai_chinh (
     NgayGiaoDich TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- 21. phan_nhom_giang_vien: Kết quả phân cụm K-means chất lượng giảng viên
 CREATE TABLE phan_nhom_giang_vien (
     MaPhanNhom SERIAL PRIMARY KEY,
     MaGiangVien VARCHAR(30) NOT NULL REFERENCES ho_so_nhan_su(MaNhanSu) ON DELETE CASCADE,

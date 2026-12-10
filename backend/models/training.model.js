@@ -4,7 +4,6 @@ const { AppError } = require('../utils/response');
 const { generateId, PREFIXES } = require('../utils/idGenerator');
 const { normalizeSkillScores, calculateEntryScore, suggestStartingCourse } = require('../utils/scoring');
 
-// Helper chuyển đổi thứ Việt Nam (2=T2..7=T7, 8=CN) sang JS getDay() (0=CN, 1=T2..6=T7)
 const VN_DAY_TO_JS = { 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6, 8: 0 };
 const VN_DAY_LABEL = { 2: 'Thứ 2', 3: 'Thứ 3', 4: 'Thứ 4', 5: 'Thứ 5', 6: 'Thứ 6', 7: 'Thứ 7', 8: 'CN' };
 
@@ -37,7 +36,6 @@ function generateSessionDates(startDateStr, daysVN, totalSessions) {
   return sessions;
 }
 
-// ======================== INSTRUCTORS DROPDOWN ========================
 async function listActiveInstructors() {
   const { rows } = await db.query(
     `SELECT ns.MaNhanSu, ns.HoTen, ns.ChuyenMon, ns.TrinhDo, ns.Email
@@ -55,7 +53,6 @@ async function listActiveInstructors() {
   }));
 }
 
-// ======================== UC12: QUẢN LÝ LỘ TRÌNH ========================
 async function listRoadmaps({ search = '', trangThai = '' } = {}) {
   const params = [];
   const where = [`lt.TrangThai <> 'DA_XOA'`];
@@ -186,7 +183,6 @@ async function softDeleteRoadmap(maLoTrinh, lyDo, maTaiKhoan) {
   });
 }
 
-// ======================== UC13: QUẢN LÝ KHÓA HỌC ========================
 async function listCourses({ maLoTrinh = '', search = '' } = {}) {
   const params = [];
   const where = [`kh.TrangThai <> 'DA_XOA'`];
@@ -359,7 +355,7 @@ async function softDeleteCourse(maKhoaHoc, lyDo, maTaiKhoan) {
   });
 }
 
-// ======================== UC15: QUẢN LÝ PHÒNG HỌC ========================
+
 async function listRooms({ search = '' } = {}) {
   const params = [];
   const where = [`TrangThai <> 'DA_XOA'`];
@@ -463,7 +459,6 @@ async function softDeleteRoom(maPhong, lyDo, maTaiKhoan) {
   });
 }
 
-// ======================== UC14: QUẢN LÝ LỚP HỌC (SINH LỊCH & KIỂM TRA XUNG ĐỘT) ========================
 async function listClasses({ maKhoaHoc = '', trangThai = '', search = '' } = {}) {
   const params = [];
   const where = [`l.TrangThai <> 'DA_XOA'`];
@@ -733,7 +728,6 @@ async function softDeleteClass(maLop, lyDo, maTaiKhoan) {
   });
 }
 
-// ======================== UC16: QUẢN LÝ BUỔI HỌC (BÁO NGHỈ / DẠY BÙ / DẠY THAY) ========================
 async function listClassSchedules(maLop) {
   const { rows } = await db.query(
     `SELECT lh.MaLichHoc, lh.MaLop, lh.MaGiangVienDay, ns.HoTen AS TenGiangVienDay,
@@ -821,7 +815,6 @@ async function scheduleMakeupSession(maLichHoc, { NgayHoc, GioBatDau, GioKetThuc
       [NgayHoc, GioBatDau, GioKetThuc, MaPhong, note, maLichHoc]
     );
 
-    // Cập nhật NgayKetThuc của lớp nếu buổi dạy bù vượt ngày kết thúc hiện tại
     await client.query(
       `UPDATE lop_hoc SET NgayKetThuc = GREATEST(NgayKetThuc, $1::DATE), NgayCapNhat = CURRENT_TIMESTAMP WHERE MaLop = $2`,
       [NgayHoc, cur.malop]
@@ -877,9 +870,7 @@ async function assignSubstituteInstructor(maLichHoc, { MaGiangVienDay, GhiChu })
   });
 }
 
-// ======================== UC17: TIẾP NHẬN GIỮ CHỖ ========================
 async function listReservations({ search = '', trangThai = '' } = {}) {
-  // Tự động cập nhật trạng thái quá hạn khi tra cứu nếu cần hiển thị chính xác
   await db.query(
     `UPDATE dang_ky_giu_cho
      SET TrangThai = 'HET_HIEU_LUC'
@@ -964,7 +955,6 @@ async function receiveReservation(maGiuCho) {
   };
 }
 
-// ======================== UC18: QUẢN LÝ HỒ SƠ HỌC VIÊN ========================
 async function listStudents({ search = '' } = {}) {
   const params = [];
   const where = [`hv.TrangThai <> 'DA_XOA'`];
@@ -1114,7 +1104,6 @@ async function softDeleteStudent(maHocVien, lyDo, maTaiKhoan) {
   });
 }
 
-// ======================== UC19: KIỂM TRA ĐẦU VÀO & GỢI Ý KHÓA HỌC ========================
 async function listPlacementTests({ maHocVien = '' } = {}) {
   const params = [];
   let where = '';
@@ -1251,7 +1240,6 @@ async function createPlacementTest(data, maNhanSu) {
   };
 }
 
-// ======================== UC20: ĐĂNG KÝ LỘ TRÌNH ========================
 async function listEnrollments({ search = '', trangThaiHocTap = '', trangThaiHocPhi = '' } = {}) {
   const params = [];
   const where = ['1=1'];
@@ -1397,7 +1385,6 @@ async function createEnrollment({ MaHocVien, MaLoTrinh, ThuTuKhoaBatDau, LyDoCho
         [usedTestId]
       );
       if (used.length > 0) {
-        // Nếu bài test cũ đã gắn với đăng ký cũ (đã hoàn thành/thôi học), không tái sử dụng FK UNIQUE
         throw new AppError('Kết quả đầu vào này đã được sử dụng cho một hồ sơ đăng ký khác', 409);
       }
     }
@@ -1443,7 +1430,6 @@ async function createEnrollment({ MaHocVien, MaLoTrinh, ThuTuKhoaBatDau, LyDoCho
   });
 }
 
-// ======================== UC21: XẾP LỚP & GHI DANH ========================
 async function getEnrollmentPlacementInfo(maDangKy) {
   const { rows: regRows } = await db.query(
     `SELECT dk.*, hv.HoTen AS TenHocVien, hv.MaTaiKhoan, lt.TenLoTrinh
@@ -1566,7 +1552,6 @@ async function placeStudentInClass({ MaDangKy, MaLop }) {
       throw new AppError('Học viên đang theo học một lớp khác trong lộ trình, chưa thể xếp lớp mới', 400);
     }
 
-    // Khóa bản ghi lớp để kiểm tra sĩ số đồng thời an toàn
     const { rows: classRows } = await client.query(
       `SELECT MaLop, TenLop, SiSoToiDa, TrangThai FROM lop_hoc WHERE MaLop = $1 FOR UPDATE`,
       [MaLop]
@@ -1629,7 +1614,6 @@ async function placeStudentInClass({ MaDangKy, MaLop }) {
   });
 }
 
-// ======================== UC22: GHI NHẬN KẾT QUẢ CUỐI LỘ TRÌNH ========================
 async function recordFinalRoadmapResult(maDangKy, ketQuaTongThe) {
   const score = Number(ketQuaTongThe);
   if (ketQuaTongThe === null || ketQuaTongThe === undefined || ketQuaTongThe === '' || Number.isNaN(score) || score < 0 || score > 990) {
@@ -1655,7 +1639,6 @@ async function recordFinalRoadmapResult(maDangKy, ketQuaTongThe) {
   };
 }
 
-// ======================== UC23: DUYỆT ĐƠN THÔI HỌC ========================
 async function listDropoutRequests({ trangThai = '' } = {}) {
   const params = [];
   let where = '';
@@ -1735,7 +1718,6 @@ async function processDropoutRequest(maDon, trangThai, maNhanSuDuyet) {
   });
 }
 
-// ======================== UC24: THỐNG KÊ HIỆU QUẢ ĐÀO TẠO ========================
 async function getTrainingStatistics({ maLoTrinh = '', maKhoaHoc = '', tuNgay = '', denNgay = '' } = {}) {
   const params = [];
   const whereClass = [`l.TrangThai <> 'DA_XOA'`];

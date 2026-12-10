@@ -51,7 +51,6 @@ const options: ChartOptions<'doughnut'> = {
   plugins: {
     ...doughnutConfig.plugins,
     tooltip: {
-      // Chart to small to show tooltips
       enabled: false,
       position: 'nearest',
       external: externalTooltipHandler,

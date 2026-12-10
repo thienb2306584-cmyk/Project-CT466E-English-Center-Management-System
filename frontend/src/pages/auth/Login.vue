@@ -1,9 +1,7 @@
 <template>
   <VaForm ref="formRef" @submit.prevent="submit">
     <h1 class="font-bold text-3xl mb-2">Đăng nhập hệ thống</h1>
-    <p class="text-sm text-[var(--va-secondary)] mb-6">
-      Cổng làm việc nội bộ & học tập — Trung tâm Anh ngữ ECMS
-    </p>
+    <p class="text-sm text-[var(--va-secondary)] mb-6">Cổng làm việc nội bộ & học tập — Trung tâm Anh ngữ ECMS</p>
 
     <VaInput
       v-model="username"
@@ -41,21 +39,6 @@
         ← Quay lại Trang thông tin công khai
       </RouterLink>
     </div>
-
-    <div class="p-3 rounded-lg bg-[var(--va-background-element)] border border-[var(--va-background-border)] text-xs">
-      <div class="font-semibold mb-2 text-[var(--va-secondary)]">Tài khoản mẫu (mật khẩu: 123456):</div>
-      <div class="flex flex-wrap gap-1.5">
-        <VaButton
-          v-for="demo in demoAccounts"
-          :key="demo.u"
-          size="small"
-          preset="secondary"
-          @click="fillDemo(demo.u)"
-        >
-          {{ demo.label }} ({{ demo.u }})
-        </VaButton>
-      </div>
-    </div>
   </VaForm>
 </template>
 
@@ -72,19 +55,6 @@ const { init: notify } = useToast()
 const username = ref('')
 const password = ref('')
 const loading = ref(false)
-
-const demoAccounts = [
-  { u: 'admin_dt', label: 'Đào tạo' },
-  { u: 'admin_kt', label: 'Kế toán' },
-  { u: 'admin_ns', label: 'Nhân sự' },
-  { u: 'gv01', label: 'Giảng viên' },
-  { u: 'hv01', label: 'Học viên' },
-]
-
-const fillDemo = (u: string) => {
-  username.value = u
-  password.value = '123456'
-}
 
 const submit = async () => {
   if (!username.value.trim() || !password.value) {

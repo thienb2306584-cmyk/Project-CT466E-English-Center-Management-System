@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-5">
     <div>
-      <h1 class="text-2xl font-bold">Thông tin học tập & Học phí cá nhân (UC31)</h1>
+      <h1 class="text-2xl font-bold">Thông tin học tập & Học phí cá nhân</h1>
       <p class="text-sm text-[var(--va-secondary)]">
         Theo dõi tiến độ lộ trình, lịch học, điểm danh, điểm đánh giá cuối khóa và biên lai học phí
       </p>
@@ -9,7 +9,6 @@
 
     <VaInnerLoading :loading="loading">
       <div v-if="overview" class="space-y-5">
-        <!-- Tiến độ lộ trình -->
         <VaCard v-if="overview.DangKyLoTrinh.length > 0">
           <VaCardTitle>Tiến độ lộ trình: {{ overview.DangKyLoTrinh[0].TenLoTrinh }}</VaCardTitle>
           <VaCardContent class="space-y-4">
@@ -53,7 +52,6 @@
           </template>
         </VaTabs>
 
-        <!-- Lịch học & Điểm danh -->
         <VaCard v-if="activeTab === 'schedule'">
           <VaCardContent>
             <VaDataTable :items="overview.LichHocVaDiemDanh" :columns="schedCols" no-data-html="Chưa có lịch học">
@@ -66,7 +64,6 @@
           </VaCardContent>
         </VaCard>
 
-        <!-- Điểm kỹ năng -->
         <VaCard v-else-if="activeTab === 'grades'">
           <VaCardContent class="space-y-3">
             <div v-if="overview.LopVaKetQua.length === 0" class="text-sm text-[var(--va-secondary)]">
@@ -87,11 +84,21 @@
                   :color="item.KetQua === 'DAT' ? 'success' : item.KetQua === 'CHUA_DAT' ? 'danger' : 'info'"
                 />
               </div>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm bg-[var(--va-background-element)] p-2.5 rounded">
-                <div>Nghe: <strong>{{ item.DiemNghe ?? '—' }}</strong></div>
-                <div>Nói: <strong>{{ item.DiemNoi ?? '—' }}</strong></div>
-                <div>Đọc: <strong>{{ item.DiemDoc ?? '—' }}</strong></div>
-                <div>Viết: <strong>{{ item.DiemViet ?? '—' }}</strong></div>
+              <div
+                class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm bg-[var(--va-background-element)] p-2.5 rounded"
+              >
+                <div>
+                  Nghe: <strong>{{ item.DiemNghe ?? '—' }}</strong>
+                </div>
+                <div>
+                  Nói: <strong>{{ item.DiemNoi ?? '—' }}</strong>
+                </div>
+                <div>
+                  Đọc: <strong>{{ item.DiemDoc ?? '—' }}</strong>
+                </div>
+                <div>
+                  Viết: <strong>{{ item.DiemViet ?? '—' }}</strong>
+                </div>
               </div>
               <div v-if="item.NhanXet" class="text-sm text-[var(--va-secondary)]">
                 Nhận xét: <em>{{ item.NhanXet }}</em>
@@ -100,7 +107,6 @@
           </VaCardContent>
         </VaCard>
 
-        <!-- Lịch sử học phí -->
         <VaCard v-else>
           <VaCardContent>
             <VaDataTable :items="overview.HocPhi" :columns="txCols" no-data-html="Chưa có giao dịch học phí">

@@ -86,7 +86,6 @@
       </VaCardContent>
     </VaCard>
 
-    <!-- Modal Cấp tài khoản mới -->
     <VaModal v-model="showCreateModal" title="Cấp tài khoản nhân sự mới" hide-default-actions>
       <form class="space-y-3" @submit.prevent="submitCreate">
         <VaSelect
@@ -124,7 +123,6 @@
       </form>
     </VaModal>
 
-    <!-- Modal Khóa / Mở khóa tài khoản -->
     <VaModal
       v-model="showToggleModal"
       :title="targetStatus === 'DA_KHOA' ? 'Khóa tài khoản' : 'Mở khóa tài khoản'"
@@ -133,8 +131,8 @@
     >
       <div class="space-y-3">
         <p class="text-sm">
-          Tài khoản: <strong>{{ selectedAcc?.TenDangNhap }}</strong> ({{ selectedAcc?.HoTen }}).
-          Thao tác sẽ được ghi vào nhật ký hệ thống.
+          Tài khoản: <strong>{{ selectedAcc?.TenDangNhap }}</strong> ({{ selectedAcc?.HoTen }}). Thao tác sẽ được ghi
+          vào nhật ký hệ thống.
         </p>
         <VaTextarea v-model="toggleReason" label="Lý do thao tác *" placeholder="Nhập lý do bắt buộc..." required />
         <div class="flex justify-end gap-2 pt-2">

@@ -12,7 +12,6 @@ const getOrCreateTooltip = (chart: Chart) => {
     tooltipEl.style.opacity = '1'
     tooltipEl.style.pointerEvents = 'none'
     tooltipEl.style.position = 'absolute'
-    // tooltipEl.style.transform = 'translate(-50%, 0)'
     tooltipEl.style.left = '0'
     tooltipEl.style.top = '0'
     tooltipEl.style.transition = 'all .1s ease'
@@ -31,17 +30,14 @@ const getOrCreateTooltip = (chart: Chart) => {
 }
 
 export const externalTooltipHandler = (context: { chart: Chart; tooltip: TooltipModel<any> }) => {
-  // Tooltip Element
   const { chart, tooltip } = context
   const tooltipEl = getOrCreateTooltip(chart)
 
-  // Hide if no tooltip
   if (tooltip.opacity === 0) {
     tooltipEl.style.opacity = '0'
     return
   }
 
-  // Set Text
   if (tooltip.body) {
     const titleLines = tooltip.title || []
     const bodyLines = tooltip.body.map((b) => b.lines)
@@ -91,17 +87,14 @@ export const externalTooltipHandler = (context: { chart: Chart; tooltip: Tooltip
 
     const tableRoot = tooltipEl.querySelector('table')
 
-    // Remove old children
     while (tableRoot?.firstChild) {
       tableRoot.firstChild.remove()
     }
 
-    // Add new children
     tableRoot?.appendChild(tableHead)
     tableRoot?.appendChild(tableBody)
   }
 
-  // Display, position, and set styles for font
   tooltipEl.style.opacity = '1'
   tooltipEl.style.padding = tooltip.options.padding + 'px ' + tooltip.options.padding + 'px'
 

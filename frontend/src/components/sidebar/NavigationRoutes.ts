@@ -95,7 +95,7 @@ export default {
         {
           name: 'hr-accounts',
           displayName: 'Quản lý tài khoản',
-          meta: { icon: 'key', roles: ['NHAN_SU'] },
+          meta: { icon: 'admin_panel_settings', roles: ['NHAN_SU'] },
         },
         {
           name: 'hr-configs',
@@ -109,7 +109,7 @@ export default {
         },
         {
           name: 'hr-evaluation',
-          displayName: 'Phân nhóm K-means',
+          displayName: 'Xếp loại giảng viên',
           meta: { icon: 'analytics', roles: ['NHAN_SU'] },
         },
       ],

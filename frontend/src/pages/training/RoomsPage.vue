@@ -30,9 +30,19 @@
       </VaCardContent>
     </VaCard>
 
-    <VaModal v-model="showModal" :title="isEdit ? 'Cập nhật phòng học' : 'Thêm phòng học mới'" hide-default-actions size="small">
+    <VaModal
+      v-model="showModal"
+      :title="isEdit ? 'Cập nhật phòng học' : 'Thêm phòng học mới'"
+      hide-default-actions
+      size="small"
+    >
       <form class="space-y-3" @submit.prevent="submitForm">
-        <VaInput v-model="form.MaPhong" label="Mã phòng (để trống để tự sinh)" placeholder="VD: P301" :disabled="isEdit" />
+        <VaInput
+          v-model="form.MaPhong"
+          label="Mã phòng (để trống để tự sinh)"
+          placeholder="VD: P301"
+          :disabled="isEdit"
+        />
         <VaInput v-model="form.TenPhong" label="Tên phòng học *" required />
         <VaInput v-model.number="form.SucChua" type="number" min="1" label="Sức chứa tối đa *" required />
         <VaSelect
@@ -55,7 +65,10 @@
 
     <VaModal v-model="showDeleteModal" title="Xác nhận xóa phòng học" hide-default-actions size="small">
       <div class="space-y-3">
-        <p class="text-sm">Xóa mềm phòng <strong>{{ selectedRoom?.TenPhong }}</strong>:</p>
+        <p class="text-sm">
+          Xóa mềm phòng <strong>{{ selectedRoom?.TenPhong }}</strong
+          >:
+        </p>
         <VaTextarea v-model="deleteReason" label="Lý do xóa *" required />
         <div class="flex justify-end gap-2">
           <VaButton preset="secondary" @click="showDeleteModal = false">Hủy</VaButton>

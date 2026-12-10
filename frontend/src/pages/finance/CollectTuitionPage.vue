@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-4">
     <div>
-      <h1 class="text-2xl font-bold">Ghi nhận thu học phí toàn lộ trình (UC25)</h1>
+      <h1 class="text-2xl font-bold">Ghi nhận thu học phí toàn lộ trình</h1>
       <p class="text-sm text-[var(--va-secondary)]">
         Lập phiếu thu cho hồ sơ chờ thanh toán để kích hoạt điều kiện xếp lớp cho Đào tạo
       </p>
@@ -44,9 +44,15 @@
     <VaModal v-model="showModal" title="Lập phiếu thu học phí" hide-default-actions size="small">
       <form class="space-y-3" @submit.prevent="submitCollect">
         <div class="bg-[var(--va-background-element)] p-3 rounded text-sm space-y-1">
-          <div>Học viên: <strong>{{ selected?.TenHocVien }}</strong></div>
-          <div>Lộ trình: <strong>{{ selected?.TenLoTrinh }}</strong></div>
-          <div>Số tiền phải thu: <strong class="text-primary text-base">{{ formatCurrency(selected?.TongHocPhi) }}</strong></div>
+          <div>
+            Học viên: <strong>{{ selected?.TenHocVien }}</strong>
+          </div>
+          <div>
+            Lộ trình: <strong>{{ selected?.TenLoTrinh }}</strong>
+          </div>
+          <div>
+            Số tiền phải thu: <strong class="text-primary text-base">{{ formatCurrency(selected?.TongHocPhi) }}</strong>
+          </div>
         </div>
 
         <VaInput v-model="form.SoBienLai" label="Số biên lai *" required />

@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-5">
     <div>
-      <h1 class="text-2xl font-bold">Đơn xin thôi học giữa chừng (UC33)</h1>
+      <h1 class="text-2xl font-bold">Đơn xin thôi học giữa chừng</h1>
       <p class="text-sm text-[var(--va-secondary)]">
         Gửi đơn xin thôi học đến bộ phận Đào tạo phê duyệt để làm căn cứ hoàn học phí các buổi chưa học
       </p>
@@ -25,13 +25,26 @@
     <VaCard>
       <VaCardTitle>Lịch sử đơn thôi học đã gửi</VaCardTitle>
       <VaCardContent>
-        <VaDataTable :items="requests" :columns="columns" :loading="loading" no-data-html="Bạn chưa nộp đơn thôi học nào">
+        <VaDataTable
+          :items="requests"
+          :columns="columns"
+          :loading="loading"
+          no-data-html="Bạn chưa nộp đơn thôi học nào"
+        >
           <template #cell(NgayGui)="{ rowData }">{{ formatDate(rowData.NgayGui) }}</template>
           <template #cell(NgayDuyet)="{ rowData }">{{ formatDate(rowData.NgayDuyet) }}</template>
           <template #cell(TrangThai)="{ rowData }">
             <VaBadge
-              :text="rowData.TrangThai === 'CHO_DUYET' ? 'Chờ duyệt' : rowData.TrangThai === 'DA_DUYET' ? 'Đã duyệt' : 'Từ chối'"
-              :color="rowData.TrangThai === 'CHO_DUYET' ? 'warning' : rowData.TrangThai === 'DA_DUYET' ? 'success' : 'danger'"
+              :text="
+                rowData.TrangThai === 'CHO_DUYET'
+                  ? 'Chờ duyệt'
+                  : rowData.TrangThai === 'DA_DUYET'
+                    ? 'Đã duyệt'
+                    : 'Từ chối'
+              "
+              :color="
+                rowData.TrangThai === 'CHO_DUYET' ? 'warning' : rowData.TrangThai === 'DA_DUYET' ? 'success' : 'danger'
+              "
             />
           </template>
         </VaDataTable>

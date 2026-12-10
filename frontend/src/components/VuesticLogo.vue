@@ -3,19 +3,31 @@
     <div
       class="flex items-center justify-center rounded-lg font-bold tracking-tight"
       :style="{
-        width: `${height + 8}px`,
-        height: `${height + 8}px`,
+        width: `${height + 10}px`,
+        height: `${height + 10}px`,
         backgroundColor: start === '#FFF' ? 'rgba(255,255,255,0.2)' : 'var(--va-primary)',
         color: '#fff',
-        fontSize: `${Math.round(height * 0.65)}px`,
       }"
     >
-      E
+      <img
+        src="./logoECMS.png"
+        alt="ECMS Logo"
+        class="rounded-lg object-contain"
+        :style="{
+          height: `${height + 12}px`,
+          width: 'auto',
+          backgroundColor: start === '#FFF' ? '#FFFFFF' : 'transparent',
+          padding: start === '#FFF' ? '4px' : '0px',
+        }"
+      />
     </div>
     <div class="leading-tight">
       <div
         class="font-bold tracking-tight"
-        :style="{ color: start === '#FFF' ? '#FFF' : 'var(--va-text-primary)', fontSize: `${Math.round(height * 0.78)}px` }"
+        :style="{
+          color: start === '#FFF' ? '#FFF' : 'var(--va-text-primary)',
+          fontSize: `${Math.round(height * 0.78)}px`,
+        }"
       >
         ECMS English
       </div>

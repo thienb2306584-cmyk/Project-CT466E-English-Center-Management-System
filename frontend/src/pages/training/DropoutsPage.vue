@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-4">
     <div>
-      <h1 class="text-2xl font-bold">Xử lý đơn xin thôi học (UC23)</h1>
+      <h1 class="text-2xl font-bold">Xử lý đơn xin thôi học</h1>
       <p class="text-sm text-[var(--va-secondary)]">
         Phê duyệt để giải phóng chỗ trong lớp học và chuyển hồ sơ sang Kế toán hoàn trả học phí
       </p>
@@ -33,7 +33,9 @@
           </template>
           <template #cell(TenLoTrinh)="{ rowData }">
             <div>{{ rowData.TenLoTrinh }}</div>
-            <div class="text-xs text-[var(--va-secondary)]">Lớp gần nhất: {{ rowData.TenLopGanNhat || 'Chưa xếp lớp' }}</div>
+            <div class="text-xs text-[var(--va-secondary)]">
+              Lớp gần nhất: {{ rowData.TenLopGanNhat || 'Chưa xếp lớp' }}
+            </div>
           </template>
           <template #cell(NgayGui)="{ rowData }">{{ formatDate(rowData.NgayGui) }}</template>
           <template #cell(TrangThai)="{ rowData }">
@@ -44,7 +46,13 @@
               <VaButton size="small" color="success" icon="check" @click="handleDecision(rowData, 'DA_DUYET')">
                 Phê duyệt
               </VaButton>
-              <VaButton size="small" color="danger" preset="secondary" icon="close" @click="handleDecision(rowData, 'TU_CHOI')">
+              <VaButton
+                size="small"
+                color="danger"
+                preset="secondary"
+                icon="close"
+                @click="handleDecision(rowData, 'TU_CHOI')"
+              >
                 Từ chối
               </VaButton>
             </div>

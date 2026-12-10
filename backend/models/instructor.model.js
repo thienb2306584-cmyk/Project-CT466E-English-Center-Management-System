@@ -2,7 +2,6 @@ const db = require('../config/db');
 const { AppError } = require('../utils/response');
 const { normalizeSkillScores } = require('../utils/scoring');
 
-// ======================== UC28: XEM LỊCH DẠY & LỚP PHỤ TRÁCH ========================
 async function listInstructorClasses(maNhanSu) {
   const { rows } = await db.query(
     `SELECT DISTINCT l.MaLop, l.TenLop, l.LichHocTuan, l.NgayBatDau, l.NgayKetThuc, l.SiSoToiDa, l.TrangThai,
@@ -119,7 +118,6 @@ async function getInstructorClassDetail(maLop, maNhanSu) {
   };
 }
 
-// ======================== UC29: ĐIỂM DANH BUỔI HỌC ========================
 async function getSessionAttendance(maLichHoc, maNhanSu) {
   const { rows: lhRows } = await db.query(
     `SELECT lh.*, l.TenLop FROM lich_hoc lh JOIN lop_hoc l ON l.MaLop = lh.MaLop WHERE lh.MaLichHoc = $1`,
@@ -198,7 +196,6 @@ async function saveSessionAttendance(maLichHoc, records, maNhanSu) {
   });
 }
 
-// ======================== UC30: ĐÁNH GIÁ KỸ NĂNG CUỐI KHÓA (2 HOẶC 4 KỸ NĂNG) ========================
 async function getClassGrades(maLop, maNhanSu) {
   const { rows: clsRows } = await db.query(
     `SELECT l.MaLop, l.TenLop, l.MaGiangVien, kh.MaLoTrinh, kh.TenKhoaHoc

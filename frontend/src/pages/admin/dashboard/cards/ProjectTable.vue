@@ -37,16 +37,11 @@ onMounted(async () => {
             Thứ {{ rowData.lich_hoc_tuan }} ({{ rowData.ca_hoc_mac_dinh }})
           </template>
           <template #cell(trang_thai)="{ rowData }">
-            <VaBadge
-              :text="rowData.trang_thai"
-              :color="rowData.trang_thai === 'Đang học' ? 'success' : 'info'"
-            />
+            <VaBadge :text="rowData.trang_thai" :color="rowData.trang_thai === 'Đang học' ? 'success' : 'info'" />
           </template>
         </VaDataTable>
       </div>
-      <div v-else class="p-4 flex justify-center items-center text-[var(--va-secondary)]">
-        Chưa có lớp học nào
-      </div>
+      <div v-else class="p-4 flex justify-center items-center text-[var(--va-secondary)]">Chưa có lớp học nào</div>
     </VaCardContent>
   </VaCard>
 </template>

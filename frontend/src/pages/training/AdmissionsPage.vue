@@ -3,19 +3,18 @@
     <div>
       <h1 class="text-2xl font-bold">Tiếp nhận giữ chỗ, Hồ sơ học viên & Kiểm tra đầu vào</h1>
       <p class="text-sm text-[var(--va-secondary)]">
-        Quản lý phiếu giữ chỗ (UC17), hồ sơ học viên (UC18) và nhập điểm đầu vào 2 hoặc 4 kỹ năng (UC19)
+        Quản lý phiếu giữ chỗ, hồ sơ học viên và nhập điểm đầu vào 2 hoặc 4 kỹ năng
       </p>
     </div>
 
     <VaTabs v-model="activeTab">
       <template #tabs>
-        <VaTab name="reservations">Phiếu giữ chỗ (UC17)</VaTab>
-        <VaTab name="students">Hồ sơ học viên (UC18)</VaTab>
-        <VaTab name="placement">Kiểm tra đầu vào (UC19)</VaTab>
+        <VaTab name="reservations">Phiếu giữ chỗ</VaTab>
+        <VaTab name="students">Hồ sơ học viên </VaTab>
+        <VaTab name="placement">Kiểm tra đầu vào </VaTab>
       </template>
     </VaTabs>
 
-    <!-- TAB 1: PHIẾU GIỮ CHỖ (UC17) -->
     <VaCard v-if="activeTab === 'reservations'">
       <VaCardContent class="space-y-4">
         <div class="grid sm:grid-cols-3 gap-3">
@@ -37,7 +36,12 @@
           </div>
         </div>
 
-        <VaDataTable :items="reservations" :columns="resvColumns" :loading="loading" no-data-html="Không có phiếu giữ chỗ">
+        <VaDataTable
+          :items="reservations"
+          :columns="resvColumns"
+          :loading="loading"
+          no-data-html="Không có phiếu giữ chỗ"
+        >
           <template #cell(HoTen)="{ rowData }">
             <div class="font-semibold">{{ rowData.HoTen }}</div>
             <div class="text-xs text-[var(--va-secondary)]">{{ rowData.MaGiuCho }} • {{ rowData.SoDienThoai }}</div>
@@ -62,7 +66,6 @@
       </VaCardContent>
     </VaCard>
 
-    <!-- TAB 2: HỒ SƠ HỌC VIÊN (UC18) -->
     <VaCard v-else-if="activeTab === 'students'">
       <VaCardContent class="space-y-4">
         <div class="flex flex-wrap justify-between gap-3">
@@ -85,24 +88,35 @@
                 Nhập đầu vào
               </VaButton>
               <VaButton size="small" preset="secondary" icon="edit" @click="openEditStudent(rowData)" />
-              <VaButton size="small" preset="secondary" color="danger" icon="delete" @click="openDeleteStudent(rowData)" />
+              <VaButton
+                size="small"
+                preset="secondary"
+                color="danger"
+                icon="delete"
+                @click="openDeleteStudent(rowData)"
+              />
             </div>
           </template>
         </VaDataTable>
       </VaCardContent>
     </VaCard>
 
-    <!-- TAB 3: KIỂM TRA ĐẦU VÀO (UC19) -->
     <VaCard v-else>
       <VaCardContent class="space-y-4">
         <div class="flex justify-between items-center">
           <div class="text-sm text-[var(--va-secondary)]">
-            Hỗ trợ linh hoạt chế độ <strong>4 kỹ năng</strong> (IELTS/Giao tiếp thang 9.0-10) và <strong>2 kỹ năng</strong> (TOEIC thang 990).
+            Hỗ trợ linh hoạt chế độ <strong>4 kỹ năng</strong> (IELTS/Giao tiếp thang 9.0-10) và
+            <strong>2 kỹ năng</strong> (TOEIC thang 990).
           </div>
           <VaButton color="primary" icon="add" @click="openCreateTest()">Nhập kết quả đầu vào</VaButton>
         </div>
 
-        <VaDataTable :items="placementTests" :columns="testColumns" :loading="loading" no-data-html="Chưa có bài kiểm tra đầu vào">
+        <VaDataTable
+          :items="placementTests"
+          :columns="testColumns"
+          :loading="loading"
+          no-data-html="Chưa có bài kiểm tra đầu vào"
+        >
           <template #cell(TenHocVien)="{ rowData }">
             <div class="font-semibold">{{ rowData.TenHocVien }}</div>
             <div class="text-xs text-[var(--va-secondary)]">{{ rowData.MaKetQuaDauVao }} • {{ rowData.MaHocVien }}</div>
@@ -115,8 +129,7 @@
           </template>
           <template #cell(DiemChiTiet)="{ rowData }">
             <span class="text-xs">
-              Nghe: <strong>{{ rowData.DiemNghe }}</strong> |
-              Đọc: <strong>{{ rowData.DiemDoc }}</strong>
+              Nghe: <strong>{{ rowData.DiemNghe }}</strong> | Đọc: <strong>{{ rowData.DiemDoc }}</strong>
               <template v-if="rowData.CheDo === '4_KY_NANG'">
                 | Nói: <strong>{{ rowData.DiemNoi }}</strong> | Viết: <strong>{{ rowData.DiemViet }}</strong>
               </template>
@@ -130,11 +143,15 @@
       </VaCardContent>
     </VaCard>
 
-    <!-- Modal Thêm / Sửa Học viên -->
-    <VaModal v-model="showStuModal" :title="stuEdit ? 'Cập nhật hồ sơ học viên' : 'Tạo hồ sơ học viên mới'" hide-default-actions>
+    <VaModal
+      v-model="showStuModal"
+      :title="stuEdit ? 'Cập nhật hồ sơ học viên' : 'Tạo hồ sơ học viên mới'"
+      hide-default-actions
+    >
       <form class="space-y-3" @submit.prevent="submitStudent">
         <VaAlert v-if="pendingReservationId" color="info" class="text-xs">
-          Đang chuyển thông tin từ phiếu giữ chỗ <strong>{{ pendingReservationId }}</strong>.
+          Đang chuyển thông tin từ phiếu giữ chỗ <strong>{{ pendingReservationId }}</strong
+          >.
         </VaAlert>
         <VaAlert v-if="duplicateWarning" color="warning" class="text-xs">
           {{ duplicateWarning.message }}
@@ -169,10 +186,12 @@
       </form>
     </VaModal>
 
-    <!-- Modal Xóa mềm Học viên -->
     <VaModal v-model="showStuDelModal" title="Xóa mềm hồ sơ học viên" hide-default-actions size="small">
       <div class="space-y-3">
-        <p class="text-sm">Xóa mềm học viên <strong>{{ deletingStu?.HoTen }}</strong>:</p>
+        <p class="text-sm">
+          Xóa mềm học viên <strong>{{ deletingStu?.HoTen }}</strong
+          >:
+        </p>
         <VaTextarea v-model="stuDelReason" label="Lý do xóa *" required />
         <div class="flex justify-end gap-2">
           <VaButton preset="secondary" @click="showStuDelModal = false">Hủy</VaButton>
@@ -181,8 +200,12 @@
       </div>
     </VaModal>
 
-    <!-- Modal Nhập điểm đầu vào (UC19 - 2 kỹ năng / 4 kỹ năng) -->
-    <VaModal v-model="showTestModal" title="Nhập kết quả kiểm tra đầu vào & Gợi ý khóa học" hide-default-actions size="medium">
+    <VaModal
+      v-model="showTestModal"
+      title="Nhập kết quả kiểm tra đầu vào & Gợi ý khóa học"
+      hide-default-actions
+      size="medium"
+    >
       <form class="space-y-4" @submit.prevent="submitTest">
         <div class="grid sm:grid-cols-2 gap-3">
           <VaSelect
@@ -205,7 +228,15 @@
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <VaInput v-model.number="testForm.DiemNghe" type="number" step="0.5" min="0" max="990" label="Điểm Nghe *" required />
+          <VaInput
+            v-model.number="testForm.DiemNghe"
+            type="number"
+            step="0.5"
+            min="0"
+            max="990"
+            label="Điểm Nghe *"
+            required
+          />
           <VaInput
             v-model.number="testForm.DiemNoi"
             type="number"
@@ -216,7 +247,15 @@
             :disabled="skillMode === '2_KY_NANG'"
             :required="skillMode === '4_KY_NANG'"
           />
-          <VaInput v-model.number="testForm.DiemDoc" type="number" step="0.5" min="0" max="990" label="Điểm Đọc *" required />
+          <VaInput
+            v-model.number="testForm.DiemDoc"
+            type="number"
+            step="0.5"
+            min="0"
+            max="990"
+            label="Điểm Đọc *"
+            required
+          />
           <VaInput
             v-model.number="testForm.DiemViet"
             type="number"
@@ -230,9 +269,7 @@
         </div>
 
         <div class="flex items-center justify-between gap-2">
-          <VaButton preset="secondary" icon="auto_awesome" @click="previewSuggestion">
-            Xem gợi ý khóa học
-          </VaButton>
+          <VaButton preset="secondary" icon="auto_awesome" @click="previewSuggestion"> Xem gợi ý khóa học </VaButton>
           <span v-if="testForm.MaGiuCho" class="text-xs text-[var(--va-secondary)]">
             Liên kết phiếu giữ chỗ: <strong>{{ testForm.MaGiuCho }}</strong>
           </span>
@@ -240,12 +277,14 @@
 
         <VaAlert v-if="suggestionPreview" color="info">
           <div class="font-semibold mb-1">
-            Điểm xét đầu vào: <strong>{{ suggestionPreview.DiemXetDauVao }}</strong>
-            ({{ suggestionPreview.CheDo === '2_KY_NANG' ? 'Tổng 2 kỹ năng' : 'Trung bình 4 kỹ năng' }})
+            Điểm xét đầu vào: <strong>{{ suggestionPreview.DiemXetDauVao }}</strong> ({{
+              suggestionPreview.CheDo === '2_KY_NANG' ? 'Tổng 2 kỹ năng' : 'Trung bình 4 kỹ năng'
+            }})
           </div>
           <ul class="list-disc pl-5 text-sm space-y-0.5">
             <li v-for="g in suggestionPreview.GoiYTheoLoTrinh" :key="g.MaLoTrinh">
-              {{ g.MaLoTrinh }}: Gợi ý bắt đầu từ <strong>{{ g.TenKhoaHoc }}</strong> (Cấp {{ g.ThuTu }} - Tối thiểu {{ g.DiemDauVaoToiThieu }})
+              {{ g.MaLoTrinh }}: Gợi ý bắt đầu từ <strong>{{ g.TenKhoaHoc }}</strong> (Cấp {{ g.ThuTu }} - Tối thiểu
+              {{ g.DiemDauVaoToiThieu }})
             </li>
           </ul>
         </VaAlert>
@@ -270,7 +309,6 @@ const activeTab = ref('reservations')
 const loading = ref(false)
 const saving = ref(false)
 
-// Reservations
 const reservations = ref<any[]>([])
 const resvSearch = ref('')
 const resvStatus = ref('')
@@ -282,7 +320,6 @@ const resvColumns = [
   { key: 'actions', label: 'Thao tác' },
 ]
 
-// Students
 const students = ref<any[]>([])
 const stuSearch = ref('')
 const showStuModal = ref(false)
@@ -301,7 +338,6 @@ const stuColumns = [
   { key: 'actions', label: 'Thao tác' },
 ]
 
-// Placement Tests
 const placementTests = ref<any[]>([])
 const showTestModal = ref(false)
 const skillMode = ref<'4_KY_NANG' | '2_KY_NANG'>('4_KY_NANG')
@@ -337,8 +373,7 @@ const studentOptions = computed(() =>
 
 const resvStatusLabel = (s: string) =>
   s === 'CHO_KIEM_TRA' ? 'Chờ kiểm tra' : s === 'DA_TIEP_NHAN' ? 'Đã tiếp nhận' : 'Hết hiệu lực'
-const resvStatusColor = (s: string) =>
-  s === 'CHO_KIEM_TRA' ? 'info' : s === 'DA_TIEP_NHAN' ? 'success' : 'danger'
+const resvStatusColor = (s: string) => (s === 'CHO_KIEM_TRA' ? 'info' : s === 'DA_TIEP_NHAN' ? 'success' : 'danger')
 
 watch(skillMode, (mode) => {
   if (mode === '2_KY_NANG') {
@@ -353,7 +388,9 @@ watch(skillMode, (mode) => {
 const fetchReservations = async () => {
   loading.value = true
   try {
-    const res = await api.get('/training/reservations', { params: { search: resvSearch.value, trangThai: resvStatus.value } })
+    const res = await api.get('/training/reservations', {
+      params: { search: resvSearch.value, trangThai: resvStatus.value },
+    })
     reservations.value = res.data || []
   } catch (err) {
     notify({ message: extractErrorMessage(err), color: 'danger' })

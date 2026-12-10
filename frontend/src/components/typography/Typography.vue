@@ -56,8 +56,7 @@
     &lt;p class=“code-snippet”>
       This is a wonderful example.
       &lt;a href=“#” onClick=“”>Read more&lt;/a>
-    &lt;/p></pre
-            >
+    &lt;/p></pre>
             <p>
               Of all of the celestial bodies that capture our attention and fascination as astronomers,
               <span class="text--code">currentColor</span> none has a greater influence on life on planet Earth than
@@ -191,9 +190,6 @@
 
 <script lang="ts" setup>
 import { computed } from 'vue'
-// import { useI18n } from 'vue-i18n'
-//
-// const { t } = useI18n()
 
 const tableData = computed(() => [
   ['Id', 'FooBar type', 'Actions'],

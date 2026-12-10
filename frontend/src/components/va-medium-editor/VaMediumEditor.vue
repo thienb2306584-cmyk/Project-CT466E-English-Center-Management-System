@@ -78,7 +78,6 @@ $medium-editor-active-text-color: var(--va-white);
   }
 }
 
-// isn't a part of the .va-medium-editor, so can't be places inside it
 .medium-editor-toolbar,
 .medium-editor-toolbar-form,
 .medium-editor-toolbar-actions,
@@ -172,8 +171,6 @@ $medium-editor-active-text-color: var(--va-white);
 }
 
 .medium-editor-toolbar-anchor-preview {
-  // @include va-button($btn-padding-y-nrm, $btn-padding-x-nrm, $btn-font-size-nrm, $btn-line-height-nrm, $btn-border-radius-nrm);
-
   .medium-editor-toolbar-anchor-preview {
     margin: 0;
   }

@@ -2,9 +2,7 @@
   <div class="space-y-4">
     <div>
       <h1 class="text-2xl font-bold">Quản lý cấu hình hệ thống</h1>
-      <p class="text-sm text-[var(--va-secondary)]">
-        Điều chỉnh tham số vận hành động kèm lý do lưu vết nhật ký
-      </p>
+      <p class="text-sm text-[var(--va-secondary)]">Điều chỉnh tham số vận hành động kèm lý do lưu vết nhật ký</p>
     </div>
 
     <VaCard>

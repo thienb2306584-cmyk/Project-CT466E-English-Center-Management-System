@@ -3,16 +3,19 @@
     <h1 class="text-2xl font-bold">Thông tin cá nhân & Bảo mật tài khoản</h1>
 
     <div class="grid lg:grid-cols-2 gap-6">
-      <!-- UC03: Cập nhật thông tin cá nhân -->
       <VaCard>
         <VaCardTitle>Hồ sơ cá nhân</VaCardTitle>
         <VaCardContent>
           <VaInnerLoading :loading="loadingProfile">
             <form class="space-y-4" @submit.prevent="saveProfile">
               <div class="grid sm:grid-cols-2 gap-3 text-sm bg-[var(--va-background-element)] p-3 rounded-lg">
-                <div>Tên đăng nhập: <strong>{{ profile.TenDangNhap }}</strong></div>
+                <div>
+                  Tên đăng nhập: <strong>{{ profile.TenDangNhap }}</strong>
+                </div>
                 <div>Vai trò: <VaBadge :text="profile.TenVaiTro" color="primary" /></div>
-                <div class="sm:col-span-2">Họ và tên: <strong>{{ profile.HoTen }}</strong></div>
+                <div class="sm:col-span-2">
+                  Họ và tên: <strong>{{ profile.HoTen }}</strong>
+                </div>
                 <div v-if="profile.ChuyenMon" class="sm:col-span-2">Chuyên môn: {{ profile.ChuyenMon }}</div>
                 <div v-if="profile.TrinhDo" class="sm:col-span-2">Trình độ: {{ profile.TrinhDo }}</div>
               </div>
@@ -48,7 +51,6 @@
         </VaCardContent>
       </VaCard>
 
-      <!-- UC04: Đặt lại mật khẩu -->
       <VaCard>
         <VaCardTitle>Đổi mật khẩu đăng nhập</VaCardTitle>
         <VaCardContent>

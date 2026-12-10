@@ -184,7 +184,6 @@ async function getDashboardSummary(user) {
       ],
     };
   }
-  // HOC_VIEN
   const [enrolls, attendance, paid] = await Promise.all([
     db.query(`SELECT COUNT(*)::INT AS total FROM ghi_danh gd JOIN dang_ky_lo_trinh dk ON dk.MaDangKy = gd.MaDangKy WHERE dk.MaHocVien = $1`, [user.MaHocVien]),
     db.query(`SELECT COUNT(*) FILTER (WHERE dd.TrangThai IN ('CO_MAT', 'DI_TRE'))::INT AS present, COUNT(*)::INT AS total FROM diem_danh dd JOIN ghi_danh gd ON gd.MaGhiDanh = dd.MaGhiDanh JOIN dang_ky_lo_trinh dk ON dk.MaDangKy = gd.MaDangKy WHERE dk.MaHocVien = $1`, [user.MaHocVien]),

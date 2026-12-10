@@ -39,7 +39,7 @@ function runInstructorKMeans(items, k = 3) {
     rawScore: normR[idx] + normA[idx] + normC[idx],
   }));
 
-  // Khởi tạo tâm cụm theo phân vị từ cao đến thấp để kết quả ổn định và tránh cụm rỗng
+
   const sortedByScore = [...points].sort((a, b) => b.rawScore - a.rawScore);
   let centroids = [];
   for (let c = 0; c < k; c++) {
@@ -72,7 +72,7 @@ function runInstructorKMeans(items, k = 3) {
     }
     assignments = newAssignments;
 
-    // Cập nhật tâm cụm
+
     const newCentroids = Array.from({ length: k }, () => [0, 0, 0]);
     const counts = new Array(k).fill(0);
     for (let i = 0; i < points.length; i++) {
@@ -95,7 +95,7 @@ function runInstructorKMeans(items, k = 3) {
     if (!changed) break;
   }
 
-  // Sắp xếp tâm cụm theo tổng điểm chuẩn hóa giảm dần để gán nhãn cố định
+
   const clusterMeta = centroids.map((vec, idx) => ({
     idx,
     total: vec[0] + vec[1] + vec[2],

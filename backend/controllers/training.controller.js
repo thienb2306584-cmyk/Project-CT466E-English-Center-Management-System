@@ -10,7 +10,6 @@ exports.listInstructors = async (req, res, next) => {
   }
 };
 
-// UC12: Lộ trình
 exports.listRoadmaps = async (req, res, next) => {
   try {
     const data = await trainingModel.listRoadmaps(req.query);
@@ -48,7 +47,6 @@ exports.deleteRoadmap = async (req, res, next) => {
   }
 };
 
-// UC13: Khóa học
 exports.listCourses = async (req, res, next) => {
   try {
     const data = await trainingModel.listCourses(req.query);
@@ -86,7 +84,6 @@ exports.deleteCourse = async (req, res, next) => {
   }
 };
 
-// UC15: Phòng học
 exports.listRooms = async (req, res, next) => {
   try {
     const data = await trainingModel.listRooms(req.query);
@@ -124,7 +121,7 @@ exports.deleteRoom = async (req, res, next) => {
   }
 };
 
-// UC14: Lớp học
+
 exports.listClasses = async (req, res, next) => {
   try {
     const data = await trainingModel.listClasses(req.query);
@@ -162,7 +159,6 @@ exports.deleteClass = async (req, res, next) => {
   }
 };
 
-// UC16: Buổi học
 exports.listClassSchedules = async (req, res, next) => {
   try {
     const data = await trainingModel.listClassSchedules(req.params.maLop);
@@ -199,7 +195,7 @@ exports.assignSubstitute = async (req, res, next) => {
   }
 };
 
-// UC17: Giữ chỗ
+
 exports.listReservations = async (req, res, next) => {
   try {
     const data = await trainingModel.listReservations(req.query);
@@ -221,7 +217,6 @@ exports.receiveReservation = async (req, res, next) => {
   }
 };
 
-// UC18: Học viên
 exports.listStudents = async (req, res, next) => {
   try {
     const data = await trainingModel.listStudents(req.query);
@@ -259,7 +254,7 @@ exports.deleteStudent = async (req, res, next) => {
   }
 };
 
-// UC19: Kiểm tra đầu vào
+
 exports.listPlacementTests = async (req, res, next) => {
   try {
     const data = await trainingModel.listPlacementTests(req.query);
@@ -287,7 +282,6 @@ exports.createPlacementTest = async (req, res, next) => {
   }
 };
 
-// UC20: Đăng ký lộ trình
 exports.listEnrollments = async (req, res, next) => {
   try {
     const data = await trainingModel.listEnrollments(req.query);
@@ -316,7 +310,6 @@ exports.createEnrollment = async (req, res, next) => {
   }
 };
 
-// UC21: Xếp lớp & Ghi danh
 exports.getPlacementInfo = async (req, res, next) => {
   try {
     const data = await trainingModel.getEnrollmentPlacementInfo(req.params.maDangKy);
@@ -338,7 +331,6 @@ exports.placeStudentInClass = async (req, res, next) => {
   }
 };
 
-// UC22: Kết quả cuối lộ trình
 exports.recordFinalResult = async (req, res, next) => {
   try {
     const data = await trainingModel.recordFinalRoadmapResult(req.params.maDangKy, req.body.KetQuaTongThe);
@@ -348,7 +340,6 @@ exports.recordFinalResult = async (req, res, next) => {
   }
 };
 
-// UC23: Duyệt đơn thôi học
 exports.listDropoutRequests = async (req, res, next) => {
   try {
     const data = await trainingModel.listDropoutRequests(req.query);
@@ -370,7 +361,6 @@ exports.processDropoutRequest = async (req, res, next) => {
   }
 };
 
-// UC24: Thống kê đào tạo
 exports.getStatistics = async (req, res, next) => {
   try {
     const data = await trainingModel.getTrainingStatistics(req.query);
